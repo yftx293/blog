@@ -12,20 +12,14 @@ const en = lang === 'en'
 ---
 
 <h2 id='about-me'>{en ? 'About me' : '关于我'}</h2>
-<p>AI Agent &amp; Full-Stack Developer</p>
-<p>
-  {
-    en
-      ? 'I am an Information and Computing Science undergraduate.'
-      : '我是一名信息与计算科学本科生。'
-  }
-</p>
+<p>{en ? 'AI Agent & Full-Stack Developer' : 'AI Agent 与全栈产品工程师'}</p>
+{en && <p>I am an Information and Computing Science undergraduate.</p>}
 <h2 id='current-focus'>{en ? 'Current focus' : '当前关注'}</h2>
 <p>
   {
     en
       ? 'I focus on AI agents, coding agents, LLM applications, and related engineering systems, while learning backend development and AI Infra.'
-      : '当前主要关注 AI Agent、Coding Agent、LLM 应用与相关工程系统，也在学习后端与 AI Infra。'
+      : '专注 Agent 运行时、工具调用与上下文管理，重视系统可靠性和产品体验。'
   }
 </p>
 <h2 id='about-blog'>{en ? 'About this blog' : '关于这个博客'}</h2>
@@ -36,13 +30,7 @@ const en = lang === 'en'
       : '这里记录技术学习、项目实践、源码阅读，以及一些逐渐形成的思考。'
   }
 </p>
-<p>
-  {
-    en
-      ? 'The site keeps its existing technical foundation and reusable capabilities:'
-      : '本站保留原有的技术基础与可复用能力：'
-  }
-</p>
+{en && <p>The site keeps its existing technical foundation and reusable capabilities:</p>}
 <ul>
   <li>
     Framework & Theme: <a href='https://astro.build/' target='_blank'>Astro</a> + <a
@@ -87,7 +75,7 @@ const en = lang === 'en'
   {
     en
       ? 'A retained catalogue of development, design, cloud, and environment references, not a list of equipment I own or tools I have mastered.'
-      : '保留开发、设计、云平台和运行环境的工具目录，作为参考；这不是我的设备清单，也不代表已经掌握全部工具。'
+      : '我最常用的开发工具'
   }
 </p>
 <ToolCatalog />

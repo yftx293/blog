@@ -8,7 +8,7 @@ const sections: Record<string, [string, string, string, string]> = {
   ],
   '/about': [
     '关于我',
-    'Yu，信息与计算科学本科生。关注 AI Agent、Coding Agent、LLM 应用与工程系统，记录技术学习与实践。',
+    'Yu，AI Agent 与全栈产品工程师。专注 Agent 运行时、工具调用与上下文管理，重视系统可靠性和产品体验。',
     'About',
     'Yu, an Information and Computing Science undergraduate exploring AI agents, coding agents, LLM applications, and engineering systems.'
   ],
