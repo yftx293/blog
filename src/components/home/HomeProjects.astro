@@ -17,7 +17,6 @@ const repos = await getPortfolioRepos(lang)
       <LinkCard
         heading={repo.name}
         subheading={repo.description}
-        date={`⭐ ${repo.stars ?? '—'}`}
         href={repo.href}
         data-analytics-event='github_link_click'
         data-analytics-surface='home_open_source'

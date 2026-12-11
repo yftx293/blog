@@ -17,7 +17,6 @@ type FeedItem = {
 type RepoItem = {
   name: string
   description: string
-  stars: number | null
   href?: string
   eyebrow?: string
   image?: string
@@ -334,9 +333,6 @@ const capabilities = isEn
       }
     ]
 
-const totalStars = repos.every((repo) => repo.stars !== null)
-  ? repos.reduce((sum, repo) => sum + (repo.stars ?? 0), 0)
-  : null
 ---
 
 <IntroOverlay locale={locale} />
@@ -646,7 +642,6 @@ const totalStars = repos.every((repo) => repo.stars !== null)
         <span>06 / SOURCE</span>
         <h2>{copy.openSource}</h2>
         <p>{copy.sourceBody}</p>
-        <strong>{totalStars ?? '—'} GitHub Stars</strong>
       </header>
       <div class='source__repos'>
         {
@@ -669,10 +664,7 @@ const totalStars = repos.every((repo) => repo.stars !== null)
               </div>
               <p>{repo.description}</p>
               <footer>
-                <>
-                  <span>★ {repo.stars ?? '—'}</span>
-                  <em>GitHub ↗</em>
-                </>
+                <em>GitHub ↗</em>
               </footer>
             </a>
           ))
@@ -2135,15 +2127,6 @@ const totalStars = repos.every((repo) => repo.stars !== null)
     color: var(--home-muted);
   }
 
-  .source__copy > strong {
-    margin: 2rem 0 0;
-    color: var(--home-accent);
-    font-family: ui-monospace, monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
   .source__repos {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2227,7 +2210,7 @@ const totalStars = repos.every((repo) => repo.stars !== null)
 
   .repo-card footer {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding-top: 1rem;
     border-top: 1px solid var(--home-border);
   }

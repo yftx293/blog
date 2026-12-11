@@ -13,7 +13,6 @@ type RepoItem = {
   name: string
   fullName: string
   description: string
-  stars: number | null
   href?: string
   eyebrow?: string
   image?: string
@@ -34,9 +33,6 @@ const isEn = locale === 'en'
 const prefix = isEn ? '/en' : ''
 
 const ownRepos = repos.filter((repo) => repo.fullName.startsWith('yftx293/'))
-const ownStars = ownRepos.every((repo) => repo.stars !== null)
-  ? ownRepos.reduce((sum, repo) => sum + (repo.stars ?? 0), 0)
-  : null
 
 const copy = isEn
   ? {
@@ -44,19 +40,17 @@ const copy = isEn
       blog: 'blog',
       contact: 'contact',
       prompt: 'Tell me about Yu. Start with the projects and the questions behind them.',
-      thoughtContext: `▸ context: yu.devserver → ${postCount} essays · ${ownRepos.length} projects · ${ownStars ?? '—'}★`,
+      thoughtContext: `▸ context: yu.devserver → ${postCount} essays · ${ownRepos.length} projects`,
       role: 'AI Agent & Full-Stack Developer',
       bio: 'Information and Computing Science undergraduate. Exploring AI agents, coding agents, LLM applications, and engineering systems; learning backend and AI Infra.',
       motto: 'Build fast, learn faster.',
       photoArtifact: 'artifact · profile.png',
       photoStamp: 'developed ✓',
       photoCaption: 'Yu · learning, building, and thinking in public',
-      thoughtNumbers: '▸ run: numbers.scan() → 5 rows',
       readoutArtifact: 'artifact · query result',
       stats: [
         ['engineering directions', 'Agent-native CRM · Agent Workspaces · AI Research'],
         ['selected projects', 'AiNativeCrm · NibelClaw · folio'],
-        ['GitHub stars', 'live count; unavailable counts remain unknown'],
         ['published essays', 'technical learning and source-code reading'],
         ['recorded technical talks', 'a space for engineering discussions']
       ],
@@ -85,19 +79,17 @@ const copy = isEn
       blog: '博客',
       contact: '联系',
       prompt: '介绍一下 Yu。从项目和正在探索的问题开始。',
-      thoughtContext: `▸ context: yu.devserver → ${postCount} essays · ${ownRepos.length} projects · ${ownStars ?? '—'}★`,
+      thoughtContext: `▸ context: yu.devserver → ${postCount} essays · ${ownRepos.length} projects`,
       role: 'AI Agent & Full-Stack Developer',
       bio: '信息与计算科学本科生。关注 AI Agent、Coding Agent、LLM 应用与工程系统，同时学习后端与 AI Infra。',
       motto: 'Build fast, learn faster.',
       photoArtifact: 'artifact · profile.png',
       photoStamp: 'developed ✓',
       photoCaption: 'Yu · 记录学习、构建与思考',
-      thoughtNumbers: '▸ run: numbers.scan() → 5 rows',
       readoutArtifact: 'artifact · query result',
       stats: [
         ['个工程方向', 'Agent-native CRM · Agent Workspaces · AI Research'],
         ['个展示项目', 'AiNativeCrm · NibelClaw · folio'],
-        ['GitHub Stars', '实时获取；不可用时保持未知'],
         ['篇已发布文章', '技术学习与源码阅读'],
         ['期技术分享记录', '保留工程讨论的空间']
       ],
@@ -121,13 +113,11 @@ const copy = isEn
       cue: 'scroll — 会话继续'
     }
 
-const statsData = [
-  { value: 3, suffix: '' },
-  { value: ownRepos.length, suffix: '' },
-  { value: ownStars, suffix: '★' },
-  { value: postCount, suffix: '' },
-  { value: talkCount, suffix: '' }
-].map((stat, index) => ({ ...stat, label: copy.stats[index][0], sub: copy.stats[index][1] }))
+const statsData = [3, ownRepos.length, postCount, talkCount].map((value, index) => ({
+  value,
+  label: copy.stats[index][0],
+  sub: copy.stats[index][1]
+}))
 
 type Product = {
   kind: 'product'
@@ -225,7 +215,7 @@ const chips = [
     </section>
 
     <section class='msg msg--agent' data-block='numbers' id='s-numbers'>
-      <p class='thought' data-thought>{copy.thoughtNumbers}</p>
+      <p class='thought' data-thought>{`▸ run: numbers.scan() → ${statsData.length} rows`}</p>
       <div class='artifact'>
         <span class='artifact__head'>
           {copy.readoutArtifact}
@@ -235,13 +225,8 @@ const chips = [
           {
             statsData.map((stat) => (
               <li class='readout__row' data-readout-row>
-                <span
-                  class='readout__value'
-                  data-count-to={stat.value ?? undefined}
-                  data-count-suffix={stat.suffix}
-                >
-                  {stat.value ?? '—'}
-                  {stat.suffix}
+                <span class='readout__value' data-count-to={stat.value}>
+                  {stat.value}
                 </span>
                 <span class='readout__metric'>{stat.label}</span>
                 <span class='readout__note'>{stat.sub}</span>
@@ -276,7 +261,6 @@ const chips = [
             {item.kind === 'repo' && !item.repo.image ? (
               <span class='artifact__mono' data-artifact-media aria-hidden='true'>
                 <code>$ git clone {item.repo.fullName}</code>
-                <span class='artifact__stars'>★ {item.repo.stars ?? '—'}</span>
               </span>
             ) : (
               <span class='artifact__shot' data-artifact-media>
@@ -298,9 +282,7 @@ const chips = [
                 {item.kind === 'repo' ? item.repo.description : item.description}
               </span>
               <span class='artifact__meta'>
-                {item.kind === 'repo'
-                  ? `★ ${item.repo.stars ?? '—'} · github ↗`
-                  : `${item.domain} ↗`}
+                {item.kind === 'repo' ? 'github ↗' : `${item.domain} ↗`}
               </span>
             </span>
           </a>
@@ -839,7 +821,6 @@ const chips = [
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 0.9rem;
     margin: 1rem 1.1rem 0;
     padding: 1.4rem 1.3rem;
     aspect-ratio: 16 / 9.5;
@@ -852,13 +833,6 @@ const chips = [
     font-size: 0.7rem;
     color: hsl(var(--s-faint));
     word-break: break-all;
-  }
-
-  .artifact__stars {
-    font-size: clamp(1.9rem, 5vw, 2.6rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: hsl(var(--s-accent));
   }
 
   .artifact__body {
