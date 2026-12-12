@@ -3,6 +3,7 @@ import { Collapse } from 'astro-pure/user'
 import Substats from '@/components/about/Substats.astro'
 import ToolCatalog from '@/components/about/ToolCatalog.astro'
 import JojoAbout from '@/components/jojo/JojoAbout.astro'
+import { integ } from '@/site-config'
 
 interface Props {
   lang: 'zh' | 'en'
@@ -12,53 +13,102 @@ const en = lang === 'en'
 ---
 
 <h2 id='about-me'>{en ? 'About me' : '关于我'}</h2>
-<p>{en ? 'AI Agent & Full-Stack Developer' : 'AI Agent 与全栈产品工程师'}</p>
-{en && <p>I am an Information and Computing Science undergraduate.</p>}
+<p lang='en'><strong>AI Product Engineer</strong></p>
+{
+  en ? (
+    <>
+      <p>
+        Information and Computing Science undergraduate. Full-stack development and design for
+        AI-native products.
+      </p>
+      <p>
+        Drawn to the craft of making software feel effortless. Developing a personal sense of taste
+        by building, using, and refining products.
+      </p>
+    </>
+  ) : (
+    <>
+      <p>信息与计算科学专业本科在读，做 AI 原生产品的设计与全栈开发。</p>
+      <p>
+        喜欢把想法做成自己每天都愿意用的工具。享受从原型到成品的反复打磨，也想在这个过程中形成自己的产品判断、设计风格和审美。
+      </p>
+    </>
+  )
+}
+
 <h2 id='current-focus'>{en ? 'Current focus' : '当前关注'}</h2>
-<p>
-  {
-    en
-      ? 'I focus on AI agents, coding agents, LLM applications, and related engineering systems, while learning backend development and AI Infra.'
-      : '专注 Agent 运行时、工具调用与上下文管理，重视系统可靠性和产品体验。'
-  }
-</p>
-<h2 id='about-blog'>{en ? 'About this blog' : '关于这个博客'}</h2>
-<p>
-  {
-    en
-      ? 'This blog records technical learning, project practice, source-code reading, and thoughts as they take shape.'
-      : '这里记录技术学习、项目实践、源码阅读，以及一些逐渐形成的思考。'
-  }
-</p>
-{en && <p>The site keeps its existing technical foundation and reusable capabilities:</p>}
 <ul>
   <li>
-    Framework & Theme: <a href='https://astro.build/' target='_blank'>Astro</a> + <a
-      href='https://github.com/cworld1/astro-theme-pure'
-      target='_blank'>Astro Theme Pure</a
+    <strong>{en ? 'Personal Context' : '个人上下文 Personal Context'}</strong>
+    {
+      en
+        ? ' — Carrying context across apps by drawing on relevant conversations and documents.'
+        : ' — 跨应用衔接对话与文档，减少重复交代背景的成本。'
+    }
+  </li>
+  <li>
+    <strong>{en ? 'Proactive Agents' : '主动式智能体 Proactive Agents'}</strong>
+    {
+      en
+        ? ' — Following up in the background and choosing when to notify, ask for approval, or wait.'
+        : ' — 后台持续跟进，按紧急程度和授权范围决定何时介入。'
+    }
+  </li>
+</ul>
+
+<h2 id='about-blog'>{en ? 'About this blog' : '关于这个博客'}</h2>
+{
+  en ? (
+    <p>
+      The site supports Chinese and English, with light and dark themes. For keyboard navigation,
+      press <kbd>`</kbd> to open the terminal, type <code>help</code> to list commands, and press{' '}
+      <kbd>Esc</kbd> to return.
+    </p>
+  ) : (
+    <p>
+      本站支持中英文切换和深浅色模式。习惯用键盘的话，按 <kbd>`</kbd> 打开站内终端，输入{' '}
+      <code>help</code> 查看可用命令，按 <kbd>Esc</kbd> 返回。
+    </p>
+  )
+}
+<ul>
+  <li>
+    {en ? 'Framework and theme' : '框架与主题'} · <a href='https://astro.build/' target='_blank'
+      >Astro</a
+    > + <a href='https://github.com/cworld1/astro-theme-pure' target='_blank'>Astro Theme Pure</a>
+  </li>
+  <li>
+    {en ? 'Hosting' : '部署与托管'} · <a href='https://vercel.com/' target='_blank'>Vercel</a>
+  </li>
+  <li>
+    {en ? 'GitHub statistics' : 'GitHub 数据统计'} · <a
+      href='https://github.com/spencerwooo/substats'
+      target='_blank'>Substats</a
     >
   </li>
   <li>
-    Site hosting: <a href='https://vercel.com/' target='_blank'>Vercel</a>
-  </li>
-  <li>
-    Other statistics: <a href='https://github.com/spencerwooo/substats' target='_blank'>Substats</a>
-  </li>
-  <li>
-    Comment system: <a href='https://waline.js.org/' target='_blank'>Waline</a>
+    {en ? 'Comments' : '评论系统'} · <a href='https://waline.js.org/' target='_blank'>Waline</a>{
+      !integ.waline.enable && (en ? ' (disabled)' : '（暂未启用）')
+    }
   </li>
 </ul>
 {
   __JOJO__ && (
     <>
-      <>
-        <h2 id='jojo'>Jojo</h2>
-        <JojoAbout {lang} />
-      </>
+      <h2 id='jojo'>Jojo</h2>
+      <JojoAbout {lang} />
     </>
   )
 }
+
 <h2 id='social-networks'>GitHub</h2>
+<p>
+  {
+    en
+      ? 'You can find me on GitHub as @yftx293. I’m happy to compare notes on agent design, developer tools, and user experience.'
+      : '我的 GitHub 用户名是 @yftx293。欢迎交流 Agent 设计、开发工具和产品体验。'
+  }
+</p>
 <Substats
   stats={[
     {
@@ -70,34 +120,43 @@ const en = lang === 'en'
     }
   ]}
 />
+
 <h2 id='tools'>{en ? 'Tools & references' : '工具与参考'}</h2>
 <p>
   {
     en
-      ? 'A retained catalogue of development, design, cloud, and environment references, not a list of equipment I own or tools I have mastered.'
-      : '我最常用的开发工具'
+      ? 'A guide to the tools I use and the environments I refer to, grouped by task. It covers design, coding, deployment, and the software and hardware those tools run on.'
+      : '按使用场景整理的常用工具和开发环境参考，涵盖设计、编程、协作与部署。同一款工具在不同场景下的用途分别列出。'
   }
 </p>
 <ToolCatalog />
+
 <h2 id='technical-notes'>{en ? 'Technical directions' : '技术方向'}</h2>
 <Collapse title={en ? 'Agent engineering' : 'Agent 工程'}>
   {
     en
-      ? 'Agent loops, tools, context, memory, skills, and multi-agent coordination are useful questions for source-code reading and project practice.'
-      : 'Agent Loop、工具调用、Context、记忆、Skills 与多 Agent 协作，是源码阅读和项目实践中值得持续研究的问题。'
+      ? 'I trace the agent loop from a model’s tool request to the next turn. I also study how agents load skills, update memory, and share context when handing work to another agent.'
+      : '阅读源码时，我会沿着 Agent Loop 追踪一次工具调用，从模型发出请求，到执行结果进入下一轮上下文。遇到多 Agent 协作时，我还会看各自加载了哪些 Skills、如何更新记忆，以及交接时传递了哪些信息。'
   }
 </Collapse>
 <Collapse title={en ? 'LLM internals' : 'LLM 底层机制'}>
   {
     en
-      ? 'Transformer, pretraining, and SFT; RMSNorm, RoPE, Attention, and FeedForward remain part of the technical reference space.'
-      : 'Transformer、预训练与 SFT，以及 RMSNorm、RoPE、Attention 和 FeedForward，仍保留在技术参考范围中。'
+      ? 'I study the Transformer by following the flow of data through a layer, including RMSNorm, rotary position embeddings (RoPE), attention, and the feed-forward network. I also compare the training data and objectives used in pretraining and supervised fine-tuning (SFT).'
+      : '从 Transformer 的前向计算入手，理解 RMSNorm、旋转位置编码（RoPE）、注意力机制（Attention）和前馈网络（FeedForward）各自的作用。训练方面，重点比较预训练与监督微调（SFT）在数据和训练目标上的差异。'
   }
 </Collapse>
 <Collapse title={en ? 'Engineering practice' : '工程实践'}>
   {
     en
-      ? 'Backend development, AI Infra, RAG, observability, and review workflows connect ideas to systems that can be inspected and improved.'
-      : '后端、AI Infra、RAG、可观测性与 review 流程，将想法连接到可检查、可迭代的工程系统。'
+      ? 'My focus in backend development is observability. In retrieval-augmented generation (RAG), for example, I compare the retrieved passages with the context the model actually received. During code review, I look for regression tests that reproduce the original failure.'
+      : '在后端开发中，我关注系统的可观测性。以检索增强生成（RAG）为例，排查问题时需要对照检索结果和模型实际收到的上下文。代码审查时，我也会看回归测试能否复现原来的故障。'
+  }
+</Collapse>
+<Collapse title={en ? 'Product design' : '产品设计'}>
+  {
+    en
+      ? 'I pay close attention to how an interface handles waiting, interruptions, and errors. A useful status message tells people what has finished, what is still running, and what they can do next.'
+      : '我尤其在意等待、中断和出错时的体验。比如任务执行到一半失败，提示里应该写清楚已完成的部分、保留下来的结果，以及用户可以从哪里继续。'
   }
 </Collapse>

@@ -55,12 +55,11 @@ const siteGraph = {
       '@type': 'Person',
       '@id': `${origin}/#person`,
       name: config.author,
-      description:
-        lang === 'en'
+      description: /^\/about\/?$/.test(barePath)
+        ? description
+        : lang === 'en'
           ? 'AI Agent & Full-Stack Developer. Information and Computing Science undergraduate exploring AI agents, coding agents, LLM applications, and engineering systems.'
-          : /^\/about\/?$/.test(barePath)
-            ? description
-            : 'AI Agent & Full-Stack Developer。信息与计算科学本科生，关注 AI Agent、Coding Agent、LLM 应用与工程系统。',
+          : 'AI Agent & Full-Stack Developer。信息与计算科学本科生，关注 AI Agent、Coding Agent、LLM 应用与工程系统。',
       url: `${origin}/`,
       image: `${origin}/favicon/yu-github-20261011-180x180.png`,
       sameAs: ['https://github.com/yftx293']
