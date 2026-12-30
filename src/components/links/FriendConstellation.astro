@@ -56,6 +56,10 @@ const positioned = friends.map((frd, i) => {
   const posY = y < 50 ? 'top' : 'bottom'
   return { frd, x, y, posX, posY, idx: i }
 })
+const getInitial = (name: string) => {
+  const trimmed = name.trim()
+  return trimmed ? Array.from(trimmed)[0].toUpperCase() : '?'
+}
 ---
 
 <section
@@ -64,10 +68,13 @@ const positioned = friends.map((frd, i) => {
   aria-label='Friend Constellation'
 >
   <div class='constellation-stage'>
-    <svg class='constellation-svg' viewBox='0 0 100 100' preserveAspectRatio='none' aria-hidden='true'>
-      {positioned.map(({ x, y }) => (
-        <line x1='50' y1='50' x2={x} y2={y} class='line' />
-      ))}
+    <svg
+      class='constellation-svg'
+      viewBox='0 0 100 100'
+      preserveAspectRatio='none'
+      aria-hidden='true'
+    >
+      {positioned.map(({ x, y }) => <line x1='50' y1='50' x2={x} y2={y} class='line' />)}
     </svg>
 
     <div class='constellation-center' aria-hidden='true'>
@@ -85,51 +92,73 @@ const positioned = friends.map((frd, i) => {
       <span class='constellation-center-label'>{meLabel}</span>
     </div>
 
-    {positioned.map(({ frd, x, y, posX, posY, idx }) => (
-      <a
-        href={frd.link}
-        target='_blank'
-        rel='noopener noreferrer'
-        class='constellation-star'
-        style={{ left: `${x}%`, top: `${y}%` }}
-        data-pos-x={posX}
-        data-pos-y={posY}
-        data-star-idx={idx}
-        aria-label={frd.name}
-      >
-        <span class='constellation-star-avatar'>
-          <Image
-            class='m-0 h-full w-full object-cover'
-            src={frd.avatar}
-            width={120}
-            height={120}
-            alt=''
-            loading='lazy'
-          />
-        </span>
-        <span class={`constellation-star-name${frd.label ? ' has-label' : ''}`}>{frd.label ?? frd.name}</span>
-        <span class='constellation-star-card' role='tooltip'>
-          <span class='card-name'>{frd.label ?? frd.name}</span>
-          {frd.label && <span class='card-real-name'>aka {frd.name}</span>}
-          {frd.intro && <span class='card-intro'>{frd.intro}</span>}
-          {(frd.since || frd.met) && (
-            <span class='card-meta'>
-              {frd.met}
-              {frd.met && frd.since && <span class='dot'>·</span>}
-              {frd.since}
+    {
+      positioned.map(({ frd, x, y, posX, posY, idx }) => (
+        <a
+          href={frd.link}
+          target='_blank'
+          rel='noopener noreferrer'
+          class='constellation-star'
+          style={{ left: `${x}%`, top: `${y}%` }}
+          data-pos-x={posX}
+          data-pos-y={posY}
+          data-star-idx={idx}
+          aria-label={frd.name}
+        >
+          <span class='constellation-star-avatar' data-has-avatar={frd.avatar ? 'true' : 'false'}>
+            <span class='constellation-star-fallback' aria-hidden='true'>
+              {getInitial(frd.name)}
             </span>
-          )}
-          {frd.note && <span class='card-note'>{frd.note}</span>}
-          <span class='card-link'>{new URL(frd.link).host} ↗</span>
-        </span>
-      </a>
-    ))}
-
+            {frd.avatar && (
+              <Image
+                class='constellation-star-img m-0 h-full w-full object-cover'
+                src={frd.avatar}
+                width={120}
+                height={120}
+                alt=''
+                loading='lazy'
+              />
+            )}
+          </span>
+          <span class={`constellation-star-name${frd.label ? ' has-label' : ''}`}>
+            {frd.label ?? frd.name}
+          </span>
+          <span class='constellation-star-card' role='tooltip'>
+            <span class='card-name'>{frd.label ?? frd.name}</span>
+            {frd.label && <span class='card-real-name'>aka {frd.name}</span>}
+            {frd.intro && <span class='card-intro'>{frd.intro}</span>}
+            {(frd.since || frd.met) && (
+              <span class='card-meta'>
+                {frd.met}
+                {frd.met && frd.since && <span class='dot'>·</span>}
+                {frd.since}
+              </span>
+            )}
+            {frd.note && <span class='card-note'>{frd.note}</span>}
+            <span class='card-link'>{new URL(frd.link).host} ↗</span>
+          </span>
+        </a>
+      ))
+    }
   </div>
   <p class='constellation-coords' aria-hidden='true'>{friends.length} stars · ∞ canvas</p>
 </section>
 
 <script>
+  // Graceful monogram fallback when a remote friend avatar fails to load.
+  document.querySelectorAll<HTMLImageElement>('.constellation-star-img').forEach((img) => {
+    const markFailed = () => {
+      const container = img.closest<HTMLElement>('.constellation-star-avatar')
+      if (container) container.dataset.hasAvatar = 'false'
+      img.remove()
+    }
+    if (img.complete && img.naturalWidth === 0) {
+      markFailed()
+    } else {
+      img.addEventListener('error', markFailed, { once: true })
+    }
+  })
+
   // Tap-to-toggle on touch / coarse pointers (no hover available).
   const isCoarse = window.matchMedia('(hover: none), (pointer: coarse)').matches
   if (isCoarse) {
@@ -238,8 +267,7 @@ const positioned = friends.map((frd, i) => {
     position: absolute;
     inset: -10px;
     border-radius: 9999px;
-    background:
-      radial-gradient(circle, hsl(var(--primary) / 0.35) 0%, transparent 70%);
+    background: radial-gradient(circle, hsl(var(--primary) / 0.35) 0%, transparent 70%);
     filter: blur(6px);
     z-index: -1;
   }
@@ -284,18 +312,34 @@ const positioned = friends.map((frd, i) => {
   }
 
   .constellation-star-avatar {
-    display: block;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 100%;
     border-radius: 9999px;
     overflow: hidden;
     border: 2px solid hsl(var(--background));
     background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
     box-shadow:
       0 0 0 1px hsl(var(--border)),
       0 6px 20px hsl(var(--background) / 0.7);
-    transition:
-      box-shadow 200ms ease;
+    transition: box-shadow 200ms ease;
+  }
+  .constellation-star-fallback {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1;
+    user-select: none;
+  }
+  .constellation-star-img {
+    position: absolute;
+    inset: 0;
+  }
+  .constellation-star-avatar[data-has-avatar='true'] .constellation-star-fallback {
+    opacity: 0;
   }
   .constellation-star:hover .constellation-star-avatar,
   .constellation-star:focus-visible .constellation-star-avatar,
@@ -314,7 +358,9 @@ const positioned = friends.map((frd, i) => {
     color: hsl(var(--muted-foreground));
     white-space: nowrap;
     pointer-events: none;
-    transition: color 160ms ease, opacity 160ms ease;
+    transition:
+      color 160ms ease,
+      opacity 160ms ease;
   }
   .friend-constellation.is-crowded .constellation-star-name {
     opacity: 0;

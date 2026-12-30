@@ -20,6 +20,11 @@ function shuffle(arr: friend[]) {
   })
 }
 
+function getInitial(name: string) {
+  const trimmed = name.trim()
+  return trimmed ? Array.from(trimmed)[0].toUpperCase() : '?'
+}
+
 interface Props {
   title?: string
   list: friend_list
@@ -36,15 +41,18 @@ const { title, list: friend_list, ...props } = Astro.props
           <div class='group relative h-full overflow-hidden rounded-2xl border bg-background px-2.5 py-1.5 transition-colors hover:bg-muted sm:px-4 sm:py-2'>
             <div class='relative z-10 flex h-full items-center gap-3'>
               {/* avatar */}
-              <div class='relative h-14 w-14 min-w-14 overflow-hidden rounded-full'>
-                <Image
-                  class='my-0 bg-white'
-                  src={frd.avatar}
-                  height={80}
-                  width={80}
-                  alt='avatar'
-                  loading='lazy'
-                />
+              <div class='relative flex h-14 w-14 min-w-14 items-center justify-center overflow-hidden rounded-full bg-muted text-sm font-semibold text-muted-foreground'>
+                <span aria-hidden='true'>{getInitial(frd.name)}</span>
+                {frd.avatar && (
+                  <Image
+                    class='friend-avatar-img absolute inset-0 my-0 h-full w-full bg-card object-cover'
+                    src={frd.avatar}
+                    height={80}
+                    width={80}
+                    alt='avatar'
+                    loading='lazy'
+                  />
+                )}
                 <div class='absolute start-0 top-0 h-full w-full'>
                   <div class='flex h-full w-full items-center justify-center rounded-full bg-foreground opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-50'>
                     <svg
@@ -80,21 +88,23 @@ const { title, list: friend_list, ...props } = Astro.props
               </div>
             </div>
             {/* avatar bg */}
-            <Image
-              class='absolute -start-2 top-0 z-0 my-0 h-full w-2/3 bg-white object-cover opacity-15'
-              src={frd.avatar}
-              height={80}
-              width={80}
-              alt='avatar bg'
-              loading='lazy'
-              style={{
-                maskImage: 'linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)',
-                msMaskImage:
-                  '-ms-linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)',
-                WebkitMaskImage:
-                  '-webkit-linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)'
-              }}
-            />
+            {frd.avatar && (
+              <Image
+                class='friend-avatar-img absolute -start-2 top-0 z-0 my-0 h-full w-2/3 bg-card object-cover opacity-15'
+                src={frd.avatar}
+                height={80}
+                width={80}
+                alt='avatar bg'
+                loading='lazy'
+                style={{
+                  maskImage: 'linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)',
+                  msMaskImage:
+                    '-ms-linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)',
+                  WebkitMaskImage:
+                    '-webkit-linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 100%)'
+                }}
+              />
+            )}
           </div>
         </a>
       ))
@@ -103,3 +113,14 @@ const { title, list: friend_list, ...props } = Astro.props
     )
   }
 </div>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('.friend-avatar-img').forEach((img) => {
+    const removeBroken = () => img.remove()
+    if (img.complete && img.naturalWidth === 0) {
+      removeBroken()
+    } else {
+      img.addEventListener('error', removeBroken, { once: true })
+    }
+  })
+</script>
