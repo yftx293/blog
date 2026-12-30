@@ -4,12 +4,12 @@ import { getCollection } from 'astro:content'
 import { renderJojoSvg } from '@jojo-web/static'
 import avatar from 'src/assets/avatar.png'
 
-import { Quote } from 'astro-pure/advanced'
 import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import HomeProjects from '@/components/home/HomeProjects.astro'
+import Quote from '@/components/home/Quote.astro'
 import Section from '@/components/home/Section.astro'
 import SiteStats from '@/components/home/SiteStats.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
@@ -213,6 +213,6 @@ const latestNotes = allNotes
 
       <SiteStats />
     </div>
-    <Quote class='mt-12' />
+    <Quote class='mt-12' lang='zh' />
   </main>
 </PageLayout>

@@ -4,18 +4,17 @@ import { getCollection } from 'astro:content'
 import { renderJojoSvg } from '@jojo-web/static'
 import avatar from 'src/assets/avatar.png'
 
-import { Quote } from 'astro-pure/advanced'
 import { Button, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import PostPreviewEn from '@/components/blog/PostPreviewEn.astro'
 import HomeProjects from '@/components/home/HomeProjects.astro'
+import Quote from '@/components/home/Quote.astro'
 import Section from '@/components/home/Section.astro'
 import SiteStats from '@/components/home/SiteStats.astro'
 import SkillLayout from '@/components/home/SkillLayout.astro'
 import LegacyIntroOverlay from '@/components/intro/LegacyIntroOverlay.astro'
 import JojoHero from '@/components/jojo/JojoHero'
 import JojoIntro from '@/components/jojo/JojoIntro.astro'
-import JoJo from '@/components/mascot/JoJo'
 import Terminal from '@/components/terminal/Terminal.astro'
 import config from '@/site-config'
 
@@ -218,19 +217,6 @@ const latestNotes = (await getCollection('notesEn'))
 
       <SiteStats lang='en' />
     </div>
-    <Quote class='mt-12' />
+    <Quote class='mt-12' lang='en' />
   </main>
-
-  {
-    /* JoJo ASCII mascot — floating companion bottom-right (hidden on mobile); replaced by the Jojo dock */
-  }
-  {
-    !__JOJO__ && (
-      <div id='home-jojo' class='pointer-events-none fixed bottom-6 end-6 z-40 hidden md:block'>
-        <div class='pointer-events-auto'>
-          <JoJo client:load size='md' quipPool='idle' />
-        </div>
-      </div>
-    )
-  }
 </PageLayout>

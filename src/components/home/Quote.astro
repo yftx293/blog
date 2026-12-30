@@ -1,0 +1,99 @@
+---
+import { getLangFromUrl, type Lang } from '@/i18n/ui'
+
+import { cn } from 'astro-pure/utils'
+
+interface Props {
+  class?: string
+  lang?: Lang
+}
+
+const { class: className, lang: langProp } = Astro.props
+const lang = langProp ?? getLangFromUrl(Astro.url)
+
+const quotes: Record<Lang, readonly string[]> = {
+  zh: [
+    '把复杂问题拆小，把每次实验记录下来。',
+    '先让系统跑通，再把边界磨清楚。',
+    '好工具降低认知负担，好文档留住上下文。',
+    '慢一点想清楚，往往比快一点返工更省时间。'
+  ],
+  en: [
+    'Break hard problems down and keep notes on what works.',
+    'Make it work first, then sharpen the boundaries.',
+    'Good tools lower cognitive load; good notes preserve context.',
+    'Thinking clearly upfront saves more time than rushing fixes.'
+  ]
+}
+
+const list = quotes[lang]
+const initialQuote = list[0]
+---
+
+<site-quote class={cn('not-prose inline-block', className)} data-quotes={JSON.stringify(list)}>
+  <button
+    type='button'
+    class='quote-pill flex flex-row items-center gap-x-3 rounded-full border bg-background px-4 py-2 text-sm shadow-sm transition-colors hover:border-foreground/25 hover:bg-muted/50'
+    aria-label={lang === 'en' ? 'Show another quote' : '换一句'}
+  >
+    <span class='relative flex items-center justify-center' aria-hidden='true'>
+      <span class='quote-ping absolute size-2 rounded-full bg-primary opacity-60'></span>
+      <span class='size-2 rounded-full bg-primary'></span>
+    </span>
+    <span class='quote-sentence font-medium text-muted-foreground'>{initialQuote}</span>
+  </button>
+</site-quote>
+
+<script>
+  class SiteQuote extends HTMLElement {
+    connectedCallback() {
+      const btn = this.querySelector<HTMLButtonElement>('.quote-pill')
+      const sentenceEl = this.querySelector<HTMLElement>('.quote-sentence')
+      if (!btn || !sentenceEl) return
+
+      let quotes: string[] = []
+      try {
+        const parsed = JSON.parse(this.dataset.quotes ?? '[]')
+        if (Array.isArray(parsed)) {
+          quotes = parsed.filter(
+            (item): item is string => typeof item === 'string' && item.length > 0
+          )
+        }
+      } catch {
+        return
+      }
+      if (quotes.length <= 1) return
+
+      let index = 0
+      btn.addEventListener('click', () => {
+        index = (index + 1) % quotes.length
+        sentenceEl.textContent = quotes[index]
+      })
+    }
+  }
+
+  if (!customElements.get('site-quote')) {
+    customElements.define('site-quote', SiteQuote)
+  }
+</script>
+
+<style>
+  .quote-ping {
+    animation: quote-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes quote-ping {
+    75%,
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quote-ping {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>
