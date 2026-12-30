@@ -63,7 +63,9 @@
   font-family: var(--wt-mono);
   color: hsl(var(--foreground));
   isolation: isolate;
-  transition: box-shadow 220ms ease, border-color 220ms ease;
+  transition:
+    box-shadow 220ms ease,
+    border-color 220ms ease;
 }
 .wt-shell--collapsed {
   cursor: pointer;
@@ -90,7 +92,11 @@
   pointer-events: none;
   background-image:
     linear-gradient(hsl(var(--foreground) / 0.025) var(--wt-grid), transparent var(--wt-grid)),
-    linear-gradient(90deg, hsl(var(--foreground) / 0.025) var(--wt-grid), transparent var(--wt-grid));
+    linear-gradient(
+      90deg,
+      hsl(var(--foreground) / 0.025) var(--wt-grid),
+      transparent var(--wt-grid)
+    );
   background-size: 28px 28px;
   background-position: -1px -1px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 0%, transparent 80%);
@@ -146,16 +152,30 @@
   border: 1px solid hsl(var(--foreground) / 0.18);
   background: hsl(var(--muted) / 1);
   cursor: pointer;
-  transition: transform 0.18s ease, filter 0.18s ease, background 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease,
+    background 0.18s ease;
 }
 .wt-light:focus-visible {
   outline: 2px solid hsl(var(--wt-accent));
   outline-offset: 2px;
 }
-.wt-light:active { transform: scale(0.88); }
-.wt-shell:hover .wt-light--r { background: #ff6058; border-color: #ce4640; }
-.wt-shell:hover .wt-light--y { background: #ffbd2e; border-color: #cf9d20; }
-.wt-shell:hover .wt-light--g { background: #28c93f; border-color: #1e9c30; }
+.wt-light:active {
+  transform: scale(0.88);
+}
+.wt-shell:hover .wt-light--r {
+  background: #ff6058;
+  border-color: #ce4640;
+}
+.wt-shell:hover .wt-light--y {
+  background: #ffbd2e;
+  border-color: #cf9d20;
+}
+.wt-shell:hover .wt-light--g {
+  background: #28c93f;
+  border-color: #1e9c30;
+}
 
 .wt-title {
   position: absolute;
@@ -234,7 +254,9 @@
   pointer-events: none;
   overflow: hidden;
 }
-.wt-body::-webkit-scrollbar { width: 6px; }
+.wt-body::-webkit-scrollbar {
+  width: 6px;
+}
 .wt-body::-webkit-scrollbar-thumb {
   background: hsl(var(--muted-foreground) / 0.25);
   border-radius: 999px;
@@ -265,7 +287,10 @@
   color: transparent;
   animation: wt-shimmer 6s linear infinite;
 }
-.wt-banner-sub { color: hsl(var(--muted-foreground)); font-size: 12.5px; }
+.wt-banner-sub {
+  color: hsl(var(--muted-foreground));
+  font-size: 12.5px;
+}
 
 .wt-line {
   display: block;
@@ -273,9 +298,14 @@
   word-break: break-word;
   font-variant-ligatures: none;
 }
-.wt-line + .wt-line { margin-top: 1px; }
+.wt-line + .wt-line {
+  margin-top: 1px;
+}
 
-.wt-spacer { display: block; height: 6px; }
+.wt-spacer {
+  display: block;
+  height: 6px;
+}
 
 .wt-prompt {
   display: inline;
@@ -283,16 +313,37 @@
   user-select: none;
   font-feature-settings: 'tnum';
 }
-.wt-prompt-user { color: hsl(var(--wt-accent)); }
-.wt-prompt-at, .wt-prompt-host, .wt-prompt-cwd { color: hsl(var(--muted-foreground)); }
-.wt-prompt-sigil { color: hsl(var(--wt-accent)); margin: 0 6px 0 4px; }
+.wt-prompt-user {
+  color: hsl(var(--wt-accent));
+}
+.wt-prompt-at,
+.wt-prompt-host,
+.wt-prompt-cwd {
+  color: hsl(var(--muted-foreground));
+}
+.wt-prompt-sigil {
+  color: hsl(var(--wt-accent));
+  margin: 0 6px 0 4px;
+}
 
-.wt-tone-fg { color: hsl(var(--foreground)); }
-.wt-tone-muted { color: hsl(var(--muted-foreground)); }
-.wt-tone-primary { color: hsl(var(--wt-accent)); }
-.wt-tone-ok { color: #34d399; }
-.wt-tone-err { color: hsl(var(--destructive)); }
-.wt-tone-warn { color: #f59e0b; }
+.wt-tone-fg {
+  color: hsl(var(--foreground));
+}
+.wt-tone-muted {
+  color: hsl(var(--muted-foreground));
+}
+.wt-tone-primary {
+  color: hsl(var(--wt-accent));
+}
+.wt-tone-ok {
+  color: #34d399;
+}
+.wt-tone-err {
+  color: hsl(var(--destructive));
+}
+.wt-tone-warn {
+  color: #f59e0b;
+}
 
 .wt-link {
   color: hsl(var(--wt-accent));
@@ -300,19 +351,20 @@
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-.wt-link:hover { color: hsl(var(--wt-accent)); filter: brightness(1.15); }
+.wt-link:hover {
+  color: hsl(var(--wt-accent));
+  filter: brightness(1.15);
+}
 
 .wt-input-row {
   position: sticky;
-  bottom: 0;
+  bottom: -8px;
   display: flex;
   align-items: center;
-  padding: 6px 0 8px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    hsl(var(--card) / 0.72) 30%
-  );
+  margin: 8px -18px -8px;
+  padding: 10px 18px 12px;
+  border-top: 1px solid hsl(var(--border) / 0.55);
+  background: hsl(var(--card));
   z-index: 2;
   cursor: text;
 }
@@ -326,8 +378,10 @@
   font-feature-settings: 'tnum';
 }
 .wt-input-hint {
-  position: absolute;
-  inset-inline-start: 0;
+  margin-inline-start: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
   white-space: nowrap;
   display: inline-flex;
@@ -360,7 +414,10 @@
   border-radius: 1px;
   pointer-events: none;
 }
-.wt-caret--idle { animation-duration: 1.6s; opacity: 0.7; }
+.wt-caret--idle {
+  animation-duration: 1.6s;
+  opacity: 0.7;
+}
 
 .wt-thinking {
   display: inline-block;
@@ -382,28 +439,56 @@
   height: 100%;
 }
 @keyframes wt-matrix-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes wt-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes wt-fade-up {
-  0% { opacity: 0; transform: translateY(6px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes wt-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 @keyframes wt-pop {
-  0% { opacity: 0; transform: translateY(2px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.wt-entry { animation: wt-pop 200ms ease both; }
+.wt-entry {
+  animation: wt-pop 200ms ease both;
+}
 
 /* JSON / structured dump from the `manifest` command. Capped height +
  * inner scroll so the rest of the terminal stays usable while the dump
@@ -424,7 +509,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wt-banner, .wt-entry { animation: none; }
-  .wt-caret { animation: none; opacity: 0.6; }
-  .wt-banner-title { animation: none; }
+  .wt-banner,
+  .wt-entry {
+    animation: none;
+  }
+  .wt-caret {
+    animation: none;
+    opacity: 0.6;
+  }
+  .wt-banner-title {
+    animation: none;
+  }
 }

@@ -232,6 +232,21 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
     body.scrollTop = body.scrollHeight
   }, [entries, bootLines])
 
+  // global Escape handler — works during boot before <input> mounts as well as
+  // when the input loses focus. Yield to PostViewer while it is open, and avoid
+  // dismissing when the user has typed non-empty input in the prompt.
+  useEffect(() => {
+    const onGlobalKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (viewer) return
+      if (bootDone && document.activeElement === inputRef.current && input.length > 0) return
+      e.preventDefault()
+      onExit?.()
+    }
+    window.addEventListener('keydown', onGlobalKey)
+    return () => window.removeEventListener('keydown', onGlobalKey)
+  }, [viewer, bootDone, input, onExit])
+
   // lock body scroll while mounted
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -362,11 +377,6 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
       e.preventDefault()
       appendEntry({ kind: 'input', raw: `${input}^C`, cwd })
       setInput('')
-      return
-    }
-    if (e.key === 'Escape' && !input) {
-      e.preventDefault()
-      onExit?.()
     }
   }
 

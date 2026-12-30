@@ -146,7 +146,8 @@
 
 .dev-boot-line {
   display: block;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   animation: dev-overlay-in 0.22s ease-out both;
 }
 
@@ -347,6 +348,16 @@
 }
 
 @media (max-width: 640px) {
+  .dev-chrome {
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .dev-body {
+    font-size: 13px;
+  }
+
   .dev-neofetch {
     grid-template-columns: 1fr;
     gap: 0.85rem;
@@ -451,21 +462,40 @@
   line-height: 1.3;
   color: hsl(var(--foreground));
 }
-.dev-viewer-article h1 { font-size: 1.5rem; margin: 1.6em 0 0.6em; }
+.dev-viewer-article h1 {
+  font-size: 1.5rem;
+  margin: 1.6em 0 0.6em;
+}
 .dev-viewer-article h2 {
   font-size: 1.18rem;
   margin: 1.6em 0 0.5em;
   padding-bottom: 0.3em;
   border-bottom: 1px solid hsl(var(--border));
 }
-.dev-viewer-article h3 { font-size: 1.02rem; margin: 1.2em 0 0.4em; }
-.dev-viewer-article h4 { font-size: 0.95rem; margin: 1em 0 0.3em; color: hsl(var(--muted-foreground)); }
+.dev-viewer-article h3 {
+  font-size: 1.02rem;
+  margin: 1.2em 0 0.4em;
+}
+.dev-viewer-article h4 {
+  font-size: 0.95rem;
+  margin: 1em 0 0.3em;
+  color: hsl(var(--muted-foreground));
+}
 
-.dev-viewer-article p { margin: 0.7em 0; }
+.dev-viewer-article p {
+  margin: 0.7em 0;
+}
 .dev-viewer-article ul,
-.dev-viewer-article ol { margin: 0.7em 0; padding-inline-start: 1.4em; }
-.dev-viewer-article li { margin: 0.2em 0; }
-.dev-viewer-article li > p { margin: 0.2em 0; }
+.dev-viewer-article ol {
+  margin: 0.7em 0;
+  padding-inline-start: 1.4em;
+}
+.dev-viewer-article li {
+  margin: 0.2em 0;
+}
+.dev-viewer-article li > p {
+  margin: 0.2em 0;
+}
 
 .dev-viewer-article a {
   color: hsl(var(--primary));
@@ -473,8 +503,12 @@
   text-underline-offset: 2px;
 }
 
-.dev-viewer-article strong { font-weight: 700; }
-.dev-viewer-article em { font-style: italic; }
+.dev-viewer-article strong {
+  font-weight: 700;
+}
+.dev-viewer-article em {
+  font-style: italic;
+}
 
 .dev-viewer-article code:not(pre code) {
   background: hsl(var(--muted));
@@ -493,7 +527,11 @@
   line-height: 1.55;
   border: 1px solid hsl(var(--border));
 }
-.dev-viewer-article pre code { font-family: inherit; background: none; padding: 0; }
+.dev-viewer-article pre code {
+  font-family: inherit;
+  background: none;
+  padding: 0;
+}
 
 /* Dual-theme shiki: inline `style="color:#X;--shiki-dark:#Y"` ships both
  * palettes; we have to flip to the dark var by hand when the site is in
@@ -515,7 +553,9 @@ html.dark .dev-viewer-article .astro-code span {
   background: hsl(var(--muted) / 0.4);
   color: hsl(var(--muted-foreground));
 }
-.dev-viewer-article blockquote > p { margin: 0.3em 0; }
+.dev-viewer-article blockquote > p {
+  margin: 0.3em 0;
+}
 
 .dev-viewer-article hr {
   margin: 2em 0;
@@ -535,7 +575,10 @@ html.dark .dev-viewer-article .astro-code span {
   border: 1px solid hsl(var(--border));
   text-align: start;
 }
-.dev-viewer-article th { background: hsl(var(--muted) / 0.5); font-weight: 600; }
+.dev-viewer-article th {
+  background: hsl(var(--muted) / 0.5);
+  font-weight: 600;
+}
 
 /* TOC overlay */
 .dev-viewer-toc {
@@ -586,15 +629,25 @@ html.dark .dev-viewer-article .astro-code span {
   border-radius: 3px;
   width: 100%;
 }
-.dev-viewer-toc-item:hover { background: hsl(var(--muted) / 0.6); }
+.dev-viewer-toc-item:hover {
+  background: hsl(var(--muted) / 0.6);
+}
 .dev-viewer-toc-item.active {
   color: hsl(var(--primary));
   background: hsl(var(--primary) / 0.08);
 }
 
-.dev-viewer-toc-item.depth-2 { padding-inline-start: 0.5rem; }
-.dev-viewer-toc-item.depth-3 { padding-inline-start: 1.5rem; opacity: 0.85; }
-.dev-viewer-toc-item.depth-4 { padding-inline-start: 2.5rem; opacity: 0.7; }
+.dev-viewer-toc-item.depth-2 {
+  padding-inline-start: 0.5rem;
+}
+.dev-viewer-toc-item.depth-3 {
+  padding-inline-start: 1.5rem;
+  opacity: 0.85;
+}
+.dev-viewer-toc-item.depth-4 {
+  padding-inline-start: 2.5rem;
+  opacity: 0.7;
+}
 
 .dev-viewer-toc-num {
   flex-shrink: 0;
@@ -602,7 +655,9 @@ html.dark .dev-viewer-article .astro-code span {
   color: hsl(var(--muted-foreground));
   font-variant-numeric: tabular-nums;
 }
-.dev-viewer-toc-item.active .dev-viewer-toc-num { color: hsl(var(--primary)); }
+.dev-viewer-toc-item.active .dev-viewer-toc-num {
+  color: hsl(var(--primary));
+}
 
 .dev-viewer-toc-text {
   flex: 1;
@@ -614,7 +669,9 @@ html.dark .dev-viewer-article .astro-code span {
 @media (prefers-reduced-motion: reduce) {
   .dev-viewer-root,
   .dev-viewer-article,
-  .dev-viewer-toc { animation: none; }
+  .dev-viewer-toc {
+    animation: none;
+  }
 }
 
 /* Jojo mode: the live Jojo in the neofetch slot (sized like the ASCII one) */
