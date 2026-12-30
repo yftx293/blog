@@ -2,18 +2,18 @@ export type PortfolioLocale = 'zh' | 'en'
 
 const repositories = [
   {
-    name: 'AiNativeCrm',
-    fullName: 'yftx293/AiNativeCrm',
-    href: 'https://github.com/yftx293/AiNativeCrm',
+    name: 'OpenDot',
+    fullName: 'yftx293/OpenDot',
+    href: 'https://github.com/yftx293/OpenDot',
     zh: {
-      eyebrow: 'Agent 原生 CRM 工作台',
+      eyebrow: '个人 AI 助手与多智能体协作',
       description:
-        '以 CRM 为 Agent 的工作环境，探索受控工具执行、知识与记忆，以及可回放、可评测的业务流程。'
+        '面向个人与团队的 AI 助手。通过对话委派任务，在手机和电脑上查看进度、处理授权。'
     },
     en: {
-      eyebrow: 'An agent-native CRM workbench',
+      eyebrow: 'Personal AI assistant and agent teams',
       description:
-        'Uses CRM as an agent environment to explore controlled tool execution, knowledge, memory, and replayable, evaluable business workflows.'
+        'An AI assistant for individuals and teams. Delegate tasks in chat, track progress, and approve tool requests across devices.'
     }
   },
   {

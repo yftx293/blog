@@ -19,18 +19,20 @@ describe('personal portfolio', () => {
     const zh = await getPortfolioRepos('zh')
     const en = await getPortfolioRepos('en')
     expect(zh.map((repo) => repo.fullName)).toEqual([
-      'yftx293/AiNativeCrm',
+      'yftx293/OpenDot',
       'yftx293/NibelClaw',
       'yftx293/folio'
     ])
     expect(en.map((repo) => repo.fullName)).toEqual(zh.map((repo) => repo.fullName))
     for (const repos of [zh, en]) {
+      expect(repos[0].name).toBe('OpenDot')
+      expect(repos[0].href).toBe('https://github.com/yftx293/OpenDot')
       expect(repos[1].name).toBe('NibelClaw')
       expect(repos[1].href).toBe('https://github.com/yftx293/NibelClaw')
     }
     expect(zh.every((repo) => repo.stars === 0)).toBe(true)
-    expect(zh[0].description).toContain('CRM')
-    expect(en[0].description).toContain('CRM')
+    expect(zh[0].description).toContain('委派任务')
+    expect(en[0].description).toContain('Delegate tasks')
     expect(zh[1].description).toContain('Pi Agent Runtime')
     expect(en[1].description).toContain('Pi Agent Runtime')
     expect(zh[2].description).toContain('不提供交易能力')
@@ -42,7 +44,7 @@ describe('personal portfolio', () => {
 
   test('network failures and non-success responses leave stars unknown', async () => {
     setFetch(async (url) => {
-      if (url.endsWith('/AiNativeCrm')) throw new Error('offline')
+      if (url.endsWith('/OpenDot')) throw new Error('offline')
       return new Response(null, { status: 403 })
     })
     expect((await getPortfolioRepos('zh')).every((repo) => repo.stars === null)).toBe(true)
@@ -51,7 +53,7 @@ describe('personal portfolio', () => {
   test('missing or invalid counts are never fabricated; real counts remain intact', async () => {
     setFetch(async (url) =>
       Response.json(
-        url.endsWith('/AiNativeCrm')
+        url.endsWith('/OpenDot')
           ? { stargazers_count: 7 }
           : url.endsWith('/folio')
             ? { stargazers_count: -1 }
@@ -74,7 +76,7 @@ describe('personal portfolio', () => {
   })
 
   test('localized project pages and alternate showcases use the current projects', () => {
-    const names = ['AiNativeCrm', 'NibelClaw', 'folio']
+    const names = ['OpenDot', 'NibelClaw', 'folio']
     const files = [
       '../pages/projects/index.astro',
       '../pages/en/projects/index.astro',
@@ -91,6 +93,8 @@ describe('personal portfolio', () => {
       for (const name of names) expect(source.toLowerCase()).toContain(name.toLowerCase())
       expect(source).not.toContain('https://github.com/yftx293/miniclaw')
       if (isProjectsPage) {
+        expect(source).toContain("id: 'opendot'")
+        expect(source).toContain('https://github.com/yftx293/OpenDot')
         expect(source).toContain("id: 'nibelclaw'")
         expect(source).toContain('https://github.com/yftx293/NibelClaw')
         expect(source).not.toContain('miniclaw')
@@ -103,7 +107,7 @@ describe('personal portfolio', () => {
 
   test('each project has matching dark and light overview assets', () => {
     for (const [file, name] of [
-      ['AiNativeCrm', 'AiNativeCrm'],
+      ['OpenDot', 'OpenDot'],
       ['miniclaw', 'NibelClaw'],
       ['folio', 'folio']
     ]) {
