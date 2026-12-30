@@ -1,38 +1,40 @@
 ---
-type Contribution = { date: string; count: number; level: 0 | 1 | 2 | 3 | 4 }
-type ApiResponse = {
-  total: { lastYear?: number } & Record<string, number>
-  contributions: Contribution[]
-}
+import { getLangFromUrl, type Lang } from '@/i18n/ui'
+import { fetchGitHubContributions, type Contribution } from '@/lib/github-contributions'
 
 interface Props {
   username?: string
   /** Caption shown next to the avatar — falls back to username */
   displayName?: string
+  lang?: Lang
 }
 
-const { username = 'yftx293', displayName } = Astro.props
+const { username = 'yftx293', displayName, lang: langProp } = Astro.props
+const lang = langProp ?? getLangFromUrl(Astro.url)
+const unavailableText =
+  lang === 'en' ? 'GitHub activity temporarily unavailable' : 'GitHub 活动数据暂时不可用'
+const formatTotalLabel = (count: number) =>
+  lang === 'en'
+    ? `${count.toLocaleString('en-US')} contributions`
+    : `近一年 ${count.toLocaleString('en-US')} 次贡献`
 
 let total = 0
 let contributions: Contribution[] = []
 let hasContributionData = false
 
-// Hit our own /api endpoint — it proxies the authenticated GitHub GraphQL
-// API so the calendar includes private contributions (the public scrape
-// undercounts and lags behind today by several days).
-const apiOrigin = Astro.url.origin
+// Fetch directly during SSR/prerender (authenticated GraphQL when GITHUB_TOKEN
+// is available, with public GitHub calendar fallback). The client script below
+// still refreshes from /api/github-contributions to keep static builds fresh.
 try {
-  const res = await fetch(
-    `${apiOrigin}/api/github-contributions?username=${encodeURIComponent(username)}`
-  )
-  if (res.ok) {
-    const data = (await res.json()) as ApiResponse
-    contributions = data.contributions ?? []
-    total = data.total?.lastYear ?? 0
-    hasContributionData = true
+  const token = import.meta.env.GITHUB_TOKEN ?? process.env.GITHUB_TOKEN
+  const result = await fetchGitHubContributions(username, { token })
+  if (result.ok) {
+    contributions = result.data.contributions
+    total = result.data.total.lastYear
+    hasContributionData = contributions.length > 0
   }
 } catch {
-  // network blip during build — render an empty grid
+  // network blip during build — render caption only until client refresh succeeds
 }
 
 // Drop any cells dated after today (the API sometimes overshoots the current
@@ -43,9 +45,7 @@ contributions = contributions.filter((c) => c.date <= todayISO)
 // Pad the start so the first column begins on Sunday (getUTCDay()===0).
 // Use UTC to avoid local-TZ drift turning Sunday into Saturday.
 const leadingEmpty =
-  contributions.length > 0
-    ? new Date(contributions[0].date + 'T00:00:00Z').getUTCDay()
-    : 0
+  contributions.length > 0 ? new Date(contributions[0].date + 'T00:00:00Z').getUTCDay() : 0
 
 const weeks: (Contribution | null)[][] = []
 let column: (Contribution | null)[] = Array(leadingEmpty).fill(null)
@@ -76,15 +76,15 @@ const monthLabels = weeks.map((week, i) => {
 })
 
 const caption = displayName ?? username
-const formattedTotal = total.toLocaleString('en-US')
 ---
 
 <figure class='gh-contrib not-prose my-4'>
   <div
     class='gh-contrib-card relative overflow-hidden rounded-2xl border bg-background p-4 sm:p-5'
     data-username={username}
+    data-lang={lang}
   >
-    <div class='gh-contrib-grid'>
+    <div class='gh-contrib-grid' hidden={!hasContributionData}>
       <div class='gh-contrib-months' aria-hidden='true'>
         {monthLabels.map((m) => <span>{m}</span>)}
       </div>
@@ -122,7 +122,10 @@ const formattedTotal = total.toLocaleString('en-US')
         </div>
       </div>
     </div>
-    <figcaption class='mt-4 flex items-center gap-3'>
+    <figcaption
+      class:list={['flex items-center gap-3', hasContributionData && 'mt-4']}
+      data-caption
+    >
       <img
         src={`https://github.com/${username}.png?size=80`}
         alt={`${username} avatar`}
@@ -136,7 +139,7 @@ const formattedTotal = total.toLocaleString('en-US')
           data-total-label
           data-has-contribution-data={hasContributionData ? 'true' : 'false'}
         >
-          {hasContributionData ? `${formattedTotal} contributions` : 'GitHub activity temporarily unavailable'}
+          {hasContributionData ? formatTotalLabel(total) : unavailableText}
         </span>
       </div>
       <a
@@ -152,15 +155,19 @@ const formattedTotal = total.toLocaleString('en-US')
       </a>
     </figcaption>
   </div>
-  {/* Tooltip lives OUTSIDE the card so it's never clipped by overflow:hidden
-      or the rounded corners. Positioned absolutely against the figure. */}
+  {
+    /* Tooltip lives OUTSIDE the card so it's never clipped by overflow:hidden
+      or the rounded corners. Positioned absolutely against the figure. */
+  }
   <div class='gh-tooltip' data-tooltip aria-hidden='true'>
     <span class='gh-tooltip-row'>
       <span class='gh-tooltip-count' data-odo aria-hidden='true'>
         {
           [0, 1, 2, 3].map(() => (
             <span class='gh-odo-col' data-odo-col>
-              <span class='gh-odo-spacer' aria-hidden='true'>0</span>
+              <span class='gh-odo-spacer' aria-hidden='true'>
+                0
+              </span>
               <span class='gh-odo-reel' data-odo-reel>
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                   <span class='gh-odo-digit'>{d}</span>
@@ -179,7 +186,9 @@ const formattedTotal = total.toLocaleString('en-US')
         {
           [0, 1].map(() => (
             <span class='gh-odo-col' data-odo-col>
-              <span class='gh-odo-spacer' aria-hidden='true'>0</span>
+              <span class='gh-odo-spacer' aria-hidden='true'>
+                0
+              </span>
               <span class='gh-odo-reel' data-odo-reel>
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                   <span class='gh-odo-digit'>{d}</span>
@@ -193,7 +202,9 @@ const formattedTotal = total.toLocaleString('en-US')
         {
           [0, 1, 2, 3].map(() => (
             <span class='gh-odo-col' data-odo-col>
-              <span class='gh-odo-spacer' aria-hidden='true'>0</span>
+              <span class='gh-odo-spacer' aria-hidden='true'>
+                0
+              </span>
               <span class='gh-odo-reel' data-odo-reel>
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
                   <span class='gh-odo-digit'>{d}</span>
@@ -256,6 +267,9 @@ const formattedTotal = total.toLocaleString('en-US')
     grid-template-rows: auto 1fr;
     gap: 4px 0;
     min-width: 0;
+  }
+  .gh-contrib-grid[hidden] {
+    display: none;
   }
 
   .gh-contrib-months {
@@ -337,16 +351,34 @@ const formattedTotal = total.toLocaleString('en-US')
     visibility: hidden;
     pointer-events: none;
   }
-  .gh-contrib-base .gh-cell { --cell-base: var(--gh-base-empty); }
-  .gh-contrib-base .gh-cell[data-level='1'] { --cell-base: var(--gh-base-1); }
-  .gh-contrib-base .gh-cell[data-level='2'] { --cell-base: var(--gh-base-2); }
-  .gh-contrib-base .gh-cell[data-level='3'] { --cell-base: var(--gh-base-3); }
-  .gh-contrib-base .gh-cell[data-level='4'] { --cell-base: var(--gh-base-4); }
+  .gh-contrib-base .gh-cell {
+    --cell-base: var(--gh-base-empty);
+  }
+  .gh-contrib-base .gh-cell[data-level='1'] {
+    --cell-base: var(--gh-base-1);
+  }
+  .gh-contrib-base .gh-cell[data-level='2'] {
+    --cell-base: var(--gh-base-2);
+  }
+  .gh-contrib-base .gh-cell[data-level='3'] {
+    --cell-base: var(--gh-base-3);
+  }
+  .gh-contrib-base .gh-cell[data-level='4'] {
+    --cell-base: var(--gh-base-4);
+  }
 
-  .gh-contrib-bright .gh-cell { --cell-base: var(--gh-bright-empty); }
-  .gh-contrib-bright .gh-cell[data-level='1'] { --cell-base: var(--gh-bright-1); }
-  .gh-contrib-bright .gh-cell[data-level='2'] { --cell-base: var(--gh-bright-2); }
-  .gh-contrib-bright .gh-cell[data-level='3'] { --cell-base: var(--gh-bright-3); }
+  .gh-contrib-bright .gh-cell {
+    --cell-base: var(--gh-bright-empty);
+  }
+  .gh-contrib-bright .gh-cell[data-level='1'] {
+    --cell-base: var(--gh-bright-1);
+  }
+  .gh-contrib-bright .gh-cell[data-level='2'] {
+    --cell-base: var(--gh-bright-2);
+  }
+  .gh-contrib-bright .gh-cell[data-level='3'] {
+    --cell-base: var(--gh-bright-3);
+  }
   .gh-contrib-bright .gh-cell[data-level='4'] {
     --cell-base: var(--gh-bright-4);
     box-shadow: 0 0 8px var(--gh-bright-glow);
@@ -487,8 +519,12 @@ const formattedTotal = total.toLocaleString('en-US')
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .gh-odo-reel { transition: none; }
-    .gh-cell { transition: none; }
+    .gh-odo-reel {
+      transition: none;
+    }
+    .gh-cell {
+      transition: none;
+    }
   }
 </style>
 
@@ -530,7 +566,8 @@ const formattedTotal = total.toLocaleString('en-US')
     const yearOdo = figure.querySelector('[data-year-odo]')
     const monthLabel = figure.querySelector('[data-month-label]')
     const noun = figure.querySelector('[data-noun]')
-    if (!card || !cells || !tooltip || !countOdo || !dayOdo || !yearOdo || !monthLabel || !noun) continue
+    if (!card || !cells || !tooltip || !countOdo || !dayOdo || !yearOdo || !monthLabel || !noun)
+      continue
 
     card.style.setProperty('--gh-weeks', String(totalWeeks))
 
@@ -592,9 +629,7 @@ const formattedTotal = total.toLocaleString('en-US')
       const desiredX = cellRect.left + cellRect.width / 2 - figRect.left
       // If the card is too narrow to fit the tooltip even at its straight
       // edges, fall back to viewport clamp instead of inverting the bounds.
-      const x = minX <= maxX
-        ? Math.max(minX, Math.min(maxX, desiredX))
-        : desiredX
+      const x = minX <= maxX ? Math.max(minX, Math.min(maxX, desiredX)) : desiredX
 
       // Smart vertical flip
       const cardTopInFig = cardRect.top - figRect.top
@@ -606,12 +641,10 @@ const formattedTotal = total.toLocaleString('en-US')
 
       if (useBelow) {
         tooltip.dataset.position = 'below'
-        tooltip.style.transform =
-          `translate(${x}px, ${cellBottomInFig + gap}px) translate(-50%, 0)`
+        tooltip.style.transform = `translate(${x}px, ${cellBottomInFig + gap}px) translate(-50%, 0)`
       } else {
         tooltip.dataset.position = 'above'
-        tooltip.style.transform =
-          `translate(${x}px, ${cellTopInFig - gap}px) translate(-50%, -100%)`
+        tooltip.style.transform = `translate(${x}px, ${cellTopInFig - gap}px) translate(-50%, -100%)`
       }
       tooltip.dataset.visible = 'true'
     }
@@ -638,9 +671,10 @@ const formattedTotal = total.toLocaleString('en-US')
       cells.style.setProperty('--mx', `${e.clientX - rect.left}px`)
       cells.style.setProperty('--my', `${e.clientY - rect.top}px`)
 
-      const cell = e.target instanceof Element
-        ? e.target.closest('.gh-contrib-base .gh-cell[data-date]')
-        : null
+      const cell =
+        e.target instanceof Element
+          ? e.target.closest('.gh-contrib-base .gh-cell[data-date]')
+          : null
       if (cell) {
         setActive(cell)
         showTooltip(cell)
@@ -685,13 +719,21 @@ const formattedTotal = total.toLocaleString('en-US')
     const today = new Date().toISOString().slice(0, 10)
     const contributions = (data.contributions || []).filter((c) => c.date <= today)
     const totalEl = figure.querySelector('[data-total-label]')
+    const gridEl = figure.querySelector('.gh-contrib-grid')
+    const captionEl = figure.querySelector('[data-caption]')
+    const isEn = card.dataset.lang === 'en'
     const total = data.total?.lastYear ?? 0
-    if (totalEl) {
-      totalEl.textContent = `${total.toLocaleString('en-US')} contributions`
+    if (totalEl && contributions.length > 0) {
+      totalEl.textContent = isEn
+        ? `${total.toLocaleString('en-US')} contributions`
+        : `近一年 ${total.toLocaleString('en-US')} 次贡献`
       totalEl.dataset.hasContributionData = 'true'
     }
 
     if (contributions.length === 0) return
+
+    if (gridEl) gridEl.hidden = false
+    if (captionEl) captionEl.classList.add('mt-4')
 
     // Bail if the grid is already up to date (server-side fetch was fresh).
     const baseLayer = figure.querySelector('.gh-contrib-base')
