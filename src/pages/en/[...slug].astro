@@ -1,12 +1,17 @@
 ---
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import JojoNotFound from '@/components/jojo/JojoNotFound.astro'
 import NotFoundTracker from '@/components/NotFoundTracker.astro'
 
 // Catch-all for any /en/* path with no matching page (e.g. /en/talks, which
-// has no English mirror). Without this, Vercel's routing falls back to the
-// root /404.html — the Chinese-locale 404 — instead of the English one.
+// has no English mirror). Setting `X-Astro-Reroute: no` prevents Astro's SSR
+// App from discarding this response and re-fetching the prerendered root
+// /404.html (which both switched locale back to Chinese and copied Vercel's
+// `content-encoding` header onto an already-decompressed body, causing
+// net::ERR_CONTENT_DECODING_FAILED).
 Astro.response.status = 404
+Astro.response.headers.set('X-Astro-Reroute', 'no')
 
 const meta = {
   description: 'Not found',
@@ -20,6 +25,7 @@ const meta = {
     <h1 class='block text-7xl font-bold sm:text-9xl'>404</h1>
     <p class='mt-3 text-muted-foreground'>Oops, something went wrong.</p>
     <p class='text-lg'>Sorry, we couldn't find your page.</p>
+    <JojoNotFound lang='en' />
     <NotFoundTracker />
     <Button title='Back to home' href='/en' style='ahead' class='mt-5' />
   </div>
