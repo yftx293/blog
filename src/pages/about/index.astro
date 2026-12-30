@@ -5,7 +5,9 @@ import Comment from '@/components/comment/Comment.astro'
 
 const headings = [
   { depth: 2, slug: 'about-me', text: '关于我' },
-  { depth: 2, slug: 'current-focus', text: '当前关注' },
+  { depth: 2, slug: 'philosophy', text: '技术理念' },
+  { depth: 2, slug: 'current-focus', text: '当前探索' },
+  { depth: 2, slug: 'beyond-technology', text: '技术之外' },
   { depth: 2, slug: 'about-blog', text: '关于这个博客' },
   ...(__JOJO__ ? [{ depth: 2, slug: 'jojo', text: 'Jojo' }] : []),
   { depth: 2, slug: 'social-networks', text: 'GitHub' },

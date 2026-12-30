@@ -10,53 +10,164 @@ interface Props {
 }
 const { lang } = Astro.props
 const en = lang === 'en'
+const topics = [
+  {
+    name: 'Agent Systems',
+    zh: '智能体运行时、上下文工程、记忆机制与多智能体协作。',
+    en: 'Agent runtimes, context engineering, memory, and coordination across multiple agents.'
+  },
+  {
+    name: 'Personal Context',
+    zh: '如何让个人知识、历史信息与工作状态在不同应用之间自然流动。',
+    en: 'How to carry personal knowledge, history, and work in progress seamlessly across apps.'
+  },
+  {
+    name: 'Proactive Intelligence',
+    zh: '探索能够理解环境、持续跟进任务，并在适当时机主动介入的智能系统。',
+    en: 'Systems that understand their surroundings, follow through on tasks, and step in at the right time.'
+  },
+  {
+    name: 'AI-Native Products',
+    zh: '从 AI 的能力与局限出发，重新思考软件的形态、交互方式与产品价值。',
+    en: 'How the strengths and limits of AI can reshape software, the way we interact with it, and the value it offers.'
+  },
+  {
+    name: 'Human–AI Interaction',
+    zh: '人与智能系统之间更自然、高效且具有信任感的协作关系。',
+    en: 'How people and AI systems can work together more naturally, efficiently, and with greater trust.'
+  }
+]
 ---
 
-<h2 id='about-me'>{en ? 'About me' : '关于我'}</h2>
-<p lang='en'><strong>AI Product Engineer</strong></p>
+<h2 id='about-me'>{en ? 'About Me' : '关于我 / About Me'}</h2>
+<p lang='en'><strong>Yu · AI Product Engineer</strong></p>
 {
   en ? (
     <>
       <p>
-        Information and Computing Science undergraduate. Full-stack development and design for
-        AI-native products.
+        I’m an undergraduate studying Information and Computing Science, with a focus on AI-native
+        products, agent systems, and software engineering.
       </p>
       <p>
-        Drawn to the craft of making software feel effortless. Developing a personal sense of taste
-        by building, using, and refining products.
+        What draws me to technology is what it makes possible. Building a feature is one part of
+        that. What interests me most is how a loosely defined need grows into a complete, reliable
+        product that people find worth using.
+      </p>
+      <p>
+        Mathematics is my academic foundation. Engineering is how I explore ideas. Design and
+        aesthetics shape my judgment about products.
+      </p>
+      <p>
+        I’m developing my own approach to technology and product development, finding a balance
+        between theory, engineering practice, and real needs.
       </p>
     </>
   ) : (
     <>
-      <p>信息与计算科学专业本科在读，做 AI 原生产品的设计与全栈开发。</p>
+      <p>信息与计算科学专业本科在读，主要关注 AI 原生产品、智能体系统与软件工程。</p>
       <p>
-        喜欢把想法做成自己每天都愿意用的工具。享受从原型到成品的反复打磨，也想在这个过程中形成自己的产品判断、设计风格和审美。
+        我对技术的兴趣，更多来自它所创造的可能性。相比单纯实现一个功能，我更关心一个想法如何从模糊的需求出发，逐渐演化为完整、可靠且真正值得使用的产品。
+      </p>
+      <p>数学是我的学科背景，工程是我探索想法的方式，而设计与审美则影响着我对产品的判断。</p>
+      <p>
+        目前，我正在尝试建立属于自己的技术体系与产品方法论，在理论、工程实践和真实需求之间寻找平衡。
       </p>
     </>
   )
 }
 
-<h2 id='current-focus'>{en ? 'Current focus' : '当前关注'}</h2>
+<h2 id='philosophy'>{en ? 'Philosophy' : '技术理念 / Philosophy'}</h2>
+{
+  en ? (
+    <>
+      <p>
+        I see the value of AI in how it changes the way we work with information, use software, and
+        tackle complex tasks.
+      </p>
+      <p>
+        Beyond model capabilities and benchmarks, I care most about how a system performs in the
+        real world. Does it work reliably? Does it understand what people mean, ease their mental
+        workload, and earn a lasting place in their lives?
+      </p>
+      <p>
+        Good products take rigorous engineering, restraint in design, thoughtful interactions, and a
+        deep understanding of the people who use them.
+      </p>
+    </>
+  ) : (
+    <>
+      <p>
+        我相信 AI
+        的价值并不止于更高的智能水平，而在于它能否真正改变人与信息、软件以及复杂任务的交互方式。
+      </p>
+      <p>
+        相比单纯追求模型能力或技术指标，我更关心系统在真实环境中的表现：它是否可靠，是否理解用户的意图，是否能够降低认知负担，以及是否值得被长期使用。
+      </p>
+      <p>
+        好的产品不仅需要严谨的工程实现，也需要克制的设计、细腻的交互，以及对使用者足够深入的理解。
+      </p>
+    </>
+  )
+}
+
+<h2 id='current-focus'>{en ? 'Currently Exploring' : '当前探索 / Currently Exploring'}</h2>
 <ul>
-  <li>
-    <strong>{en ? 'Personal Context' : '个人上下文 Personal Context'}</strong>
-    {
-      en
-        ? ' — Carrying context across apps by drawing on relevant conversations and documents.'
-        : ' — 跨应用衔接对话与文档，减少重复交代背景的成本。'
-    }
-  </li>
-  <li>
-    <strong>{en ? 'Proactive Agents' : '主动式智能体 Proactive Agents'}</strong>
-    {
-      en
-        ? ' — Following up in the background and choosing when to notify, ask for approval, or wait.'
-        : ' — 后台持续跟进，按紧急程度和授权范围决定何时介入。'
-    }
-  </li>
+  {
+    topics.map((topic) => (
+      <li>
+        <strong lang='en'>{topic.name}</strong> — {topic[lang]}
+      </li>
+    ))
+  }
 </ul>
 
-<h2 id='about-blog'>{en ? 'About this blog' : '关于这个博客'}</h2>
+<h2 id='beyond-technology'>{en ? 'Beyond Technology' : '技术之外 / Beyond Technology'}</h2>
+{
+  en ? (
+    <>
+      <p>Outside of programming, I enjoy photography, writing, and visual design.</p>
+      <p>
+        I love observing, documenting, and creating. I’m drawn to work that shows care in the
+        details. A photograph, a piece of writing, and a software interface each have their own way
+        of expressing an idea.
+      </p>
+      <p>Stay curious about the world. Keep the joy of creating alive.</p>
+    </>
+  ) : (
+    <>
+      <p>除了编程，我也喜欢摄影、写作和视觉设计。</p>
+      <p>
+        我享受观察、记录与创造的过程，也喜欢那些在细节上倾注了心思的作品。无论是一张照片、一段文字，还是一个软件界面，都有属于自己的表达方式。
+      </p>
+      <p>对世界保持好奇，对创造保持热情。</p>
+    </>
+  )
+}
+
+<h2 id='about-blog'>{en ? 'About This Blog' : '关于这个博客 / About This Blog'}</h2>
+{
+  en ? (
+    <>
+      <p>This is my personal space online and a growing knowledge base.</p>
+      <p>
+        I use it to document technical explorations, engineering practice, ideas still taking shape,
+        and occasional glimpses of life beyond technology.
+      </p>
+      <p>
+        Alongside finished work, I keep a record of how thoughts take shape, how my views change,
+        and how an idea gradually becomes real.
+      </p>
+    </>
+  ) : (
+    <>
+      <p>这里是我的个人数字空间，也是一个持续生长的知识库。</p>
+      <p>我会在这里记录技术探索、工程实践、尚未成熟的想法，以及一些与技术无关的生活片段。</p>
+      <p>
+        它不只用于展示已经完成的成果，也记录思考如何发生、观点如何改变，以及一个想法如何逐渐成为现实。
+      </p>
+    </>
+  )
+}
 {
   en ? (
     <p>

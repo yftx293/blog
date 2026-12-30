@@ -8,9 +8,9 @@ const sections: Record<string, [string, string, string, string]> = {
   ],
   '/about': [
     '关于我',
-    'Yu，信息与计算科学专业本科生，专注于 AI 产品的全栈开发。关注 Agent 运行时、工具调用、上下文管理和交互设计。',
+    'Yu · AI Product Engineer。信息与计算科学专业本科在读，主要关注 AI 原生产品、智能体系统与软件工程。喜欢摄影、写作和视觉设计。',
     'About',
-    'Yu, AI full-stack engineer and product builder studying Information and Computing Science. Interests include AI agents, LLM applications, and product design.'
+    'Yu, AI Product Engineer and Information and Computing Science undergraduate. Interests include AI-native products, agent systems, software engineering, photography, writing, and visual design.'
   ],
   '/contact': [
     '联系我',

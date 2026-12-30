@@ -4,9 +4,11 @@ import AboutContent from '@/components/about/AboutContent.astro'
 import Comment from '@/components/comment/Comment.astro'
 
 const headings = [
-  { depth: 2, slug: 'about-me', text: 'About me' },
-  { depth: 2, slug: 'current-focus', text: 'Current focus' },
-  { depth: 2, slug: 'about-blog', text: 'About this blog' },
+  { depth: 2, slug: 'about-me', text: 'About Me' },
+  { depth: 2, slug: 'philosophy', text: 'Philosophy' },
+  { depth: 2, slug: 'current-focus', text: 'Currently Exploring' },
+  { depth: 2, slug: 'beyond-technology', text: 'Beyond Technology' },
+  { depth: 2, slug: 'about-blog', text: 'About This Blog' },
   ...(__JOJO__ ? [{ depth: 2, slug: 'jojo', text: 'Jojo' }] : []),
   { depth: 2, slug: 'social-networks', text: 'GitHub' },
   { depth: 2, slug: 'tools', text: 'Tools & references' },
