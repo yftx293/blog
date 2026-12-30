@@ -54,20 +54,31 @@ const labels =
       }
 
 const items = [
-  { label: labels.blog, value: blogPosts.length.toString() },
-  { label: labels.notes, value: notes.length.toString() },
-  { label: labels.talks, value: talks.length.toString() },
-  { label: labels.pageViews, value: pageViews === null ? '—' : pageViews.toLocaleString() }
+  { label: labels.blog, value: blogPosts.length.toString(), volatile: false },
+  { label: labels.notes, value: notes.length.toString(), volatile: false },
+  ...(talks.length > 0
+    ? [{ label: labels.talks, value: talks.length.toString(), volatile: false }]
+    : []),
+  ...(pageViews !== null
+    ? [{ label: labels.pageViews, value: pageViews.toLocaleString(), volatile: true }]
+    : [])
 ]
+
+const gridColsClass =
+  items.length === 2
+    ? 'grid-cols-2'
+    : items.length === 3
+      ? 'grid-cols-3'
+      : 'grid-cols-2 sm:grid-cols-4'
 ---
 
 <Section title={labels.title}>
-  <div class='grid grid-cols-2 gap-3 sm:grid-cols-4'>
+  <div class:list={['grid gap-3', gridColsClass]}>
     {
-      items.map(({ label, value }) => (
+      items.map(({ label, value, volatile }) => (
         <div class='rounded-xl border bg-muted/30 px-4 py-3 text-center'>
           <div class='text-2xl font-medium tabular-nums'>
-            {label === labels.pageViews ? <span data-seo-volatile>{value}</span> : value}
+            {volatile ? <span data-seo-volatile>{value}</span> : value}
           </div>
           <div class='mt-1 text-xs text-muted-foreground'>{label}</div>
         </div>

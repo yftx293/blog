@@ -1,5 +1,6 @@
 ---
 import { cn } from 'astro-pure/utils'
+import { integ } from '@/site-config'
 
 interface Props {
   class?: string
@@ -11,15 +12,27 @@ const { class: className, path: pathProp, hideComment } = Astro.props as Props
 
 const stripEn = (p: string) => p.replace(/^\/en(?=\/|$)/, '') || '/'
 const path = stripEn(pathProp ?? Astro.url.pathname)
+
+const walineEnabled = Boolean(integ.waline.enable && integ.waline.server)
+const showPageview = walineEnabled && integ.waline.additionalConfigs?.pageview !== false
+const showComment =
+  walineEnabled && !hideComment && integ.waline.additionalConfigs?.comment !== false
 ---
 
-<div class={cn('text-base text-sm text-muted-foreground', className)}>
-  <span class='waline-pageview-count' data-path={path}></span> views
-  {
-    !hideComment && (
-      <a href='#waline'>
-        | <span class='waline-comment-count' data-path={path} /> comments
-      </a>
-    )
-  }
-</div>
+{
+  (showPageview || showComment) && (
+    <div class={cn('text-base text-sm text-muted-foreground', className)}>
+      {showPageview && (
+        <>
+          <span class='waline-pageview-count' data-path={path} /> views
+        </>
+      )}
+      {showComment && (
+        <a href='#waline'>
+          {showPageview && ' | '}
+          <span class='waline-comment-count' data-path={path} /> comments
+        </a>
+      )}
+    </div>
+  )
+}
