@@ -1,4 +1,5 @@
 ---
+import { integ } from '@/site-config'
 import {
   formatTalkDateCN,
   renderInlineMd,
@@ -15,6 +16,7 @@ interface Props {
 const { talks } = Astro.props
 
 const sinceDate = talks.length ? talks[talks.length - 1].data.date : undefined
+const waline = integ.waline.enable && integ.waline.server
 const sinceLabel = sinceDate
   ? `${sinceDate.getUTCFullYear()} 年 ${sinceDate.getUTCMonth() + 1} 月`
   : '—'
@@ -43,11 +45,15 @@ const takeawayHtml = (title: string, desc?: string) =>
       <div class='tk-stats'>
         <span>已记录 <b>{publishedCount}</b> 期</span>
         <span><b>持续</b> 积累</span>
-        <span>自 <b>{sinceLabel}</b></span>
-        <span>浏览 <b class='waline-pageview-count' data-path='/talks'></b> 次</span>
-        <a class='tk-stat-link' href='#waline'>
-          <b class='waline-comment-count' data-path='/talks'></b> 条留言
-        </a>
+        {sinceDate && <span>自 <b>{sinceLabel}</b></span>}
+        {waline && integ.waline.additionalConfigs?.pageview !== false && (
+          <span>浏览 <b class='waline-pageview-count' data-path='/talks'></b> 次</span>
+        )}
+        {waline && integ.waline.additionalConfigs?.comment !== false && (
+          <a class='tk-stat-link' href='#waline'>
+            <b class='waline-comment-count' data-path='/talks'></b> 条留言
+          </a>
+        )}
       </div>
       <a
         class='tk-join'

@@ -5,7 +5,7 @@ import { renderJojoSvg } from '@jojo-web/static'
 import Analytics from '@vercel/analytics/astro'
 import SpeedInsights from '@vercel/speed-insights/astro'
 
-import { Footer } from 'astro-pure/components/basic'
+import Footer from '@/components/Footer.astro'
 import type { SiteMeta } from 'astro-pure/types'
 import AnalyticsEvents from '@/components/AnalyticsEvents.astro'
 import BaseHead from '@/components/BaseHead.astro'
@@ -80,7 +80,7 @@ const jojoDockSvg = jojoLinks
     <div class:list={['w-full', chrome && 'max-w-[70rem] px-4 sm:px-7 lg:px-10']}>
       {chrome && <Header lang={lang} />}
       <slot />
-      {chrome && <Footer />}
+      {chrome && <Footer lang={lang} />}
     </div>
     <script>
       if (document.documentElement.lang.startsWith('zh')) {

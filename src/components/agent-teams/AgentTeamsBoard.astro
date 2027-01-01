@@ -1075,6 +1075,10 @@ const signupClosed = isSignupClosed()
   /* team-card 自带 .flex（内部要用 flex-col 排版），普通的 [hidden]/.hidden 优先级
      干不过它——分页隐藏另开一个更高优先级的属性选择器，而不是复用 .hidden。 */
   .team-card[data-page-hidden],
+  .team-search[hidden], [data-team-count-card][hidden] {
+    display: none;
+  }
+
   .team-card[data-search-hidden] {
     display: none;
   }
@@ -1712,6 +1716,9 @@ const signupClosed = isSignupClosed()
 
     const cardEls = [...cards.values()]
     const query = normalizeTeamSearch(board.dataset.query ?? '').replace(/^#/, '')
+    const searchable = board.dataset.configured === 'true' && cardEls.length > 0
+    const searchBar = board.querySelector<HTMLElement>('.team-search')
+    if (searchBar) searchBar.hidden = !searchable
     const matchingCards = cardEls.filter((card) => (card.dataset.searchText ?? '').includes(query))
     const requestedPage = Number.parseInt(board.dataset.page ?? '0', 10)
     const pageSize = pageSizeForWidth(window.innerWidth)
@@ -1740,8 +1747,9 @@ const signupClosed = isSignupClosed()
     if (status) status.textContent = `${matchingCards.length} 支队伍`
     const empty = board.querySelector<HTMLElement>('[data-search-empty]')
     if (empty) {
-      empty.hidden = matchingCards.length > 0
-      empty.classList.toggle('hidden', matchingCards.length > 0)
+      const noMatches = searchable && !!query && matchingCards.length === 0
+      empty.hidden = !noMatches
+      empty.classList.toggle('hidden', !noMatches)
     }
 
     pager.replaceChildren()
@@ -1831,14 +1839,20 @@ const signupClosed = isSignupClosed()
     // 保留静态兜底卡片和计数骨架，避免把「加载失败」误判成「无人报名」。
     const eligibleTeams = data.degraded ? data.teams : data.teams.filter((team) => team.count > 0)
 
+    const countCard = board.querySelector<HTMLElement>('[data-team-count-card]')
+    if (countCard) countCard.hidden = !data.configured
     const banner = board.querySelector<HTMLElement>('[data-board-banner]')
     if (banner) {
       if (!data.configured) {
-        banner.textContent = '历史名单暂未配置，请稍后再试。'
+        banner.textContent = '历史名单暂未配置。'
         banner.hidden = false
         banner.classList.remove('hidden')
       } else if (data.degraded) {
         banner.textContent = '名单暂时加载不出来，请稍后刷新重试。'
+        banner.hidden = false
+        banner.classList.remove('hidden')
+      } else if (eligibleTeams.length === 0) {
+        banner.textContent = '暂无参评队伍。'
         banner.hidden = false
         banner.classList.remove('hidden')
       } else {

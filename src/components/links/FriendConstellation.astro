@@ -105,7 +105,7 @@ const getInitial = (name: string) => {
           data-star-idx={idx}
           aria-label={frd.name}
         >
-          <span class='constellation-star-avatar' data-has-avatar={frd.avatar ? 'true' : 'false'}>
+          <span class='constellation-star-avatar' data-has-avatar='false'>
             <span class='constellation-star-fallback' aria-hidden='true'>
               {getInitial(frd.name)}
             </span>
@@ -147,15 +147,16 @@ const getInitial = (name: string) => {
 <script>
   // Graceful monogram fallback when a remote friend avatar fails to load.
   document.querySelectorAll<HTMLImageElement>('.constellation-star-img').forEach((img) => {
-    const markFailed = () => {
-      const container = img.closest<HTMLElement>('.constellation-star-avatar')
-      if (container) container.dataset.hasAvatar = 'false'
-      img.remove()
+    const container = img.closest<HTMLElement>('.constellation-star-avatar')
+    const loaded = () => {
+      if (container && img.naturalWidth > 0) container.dataset.hasAvatar = 'true'
     }
-    if (img.complete && img.naturalWidth === 0) {
-      markFailed()
+    if (img.complete) {
+      if (img.naturalWidth > 0) loaded()
+      else img.remove()
     } else {
-      img.addEventListener('error', markFailed, { once: true })
+      img.addEventListener('load', loaded, { once: true })
+      img.addEventListener('error', () => img.remove(), { once: true })
     }
   })
 
@@ -333,6 +334,9 @@ const getInitial = (name: string) => {
     font-weight: 600;
     line-height: 1;
     user-select: none;
+  }
+  .constellation-star-avatar[data-has-avatar='false'] .constellation-star-img {
+    opacity: 0;
   }
   .constellation-star-img {
     position: absolute;

@@ -1,0 +1,53 @@
+---
+import { localizedPath, type Lang } from '@/i18n/ui'
+import config from 'virtual:config'
+
+import { Icon } from 'astro-pure/user'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const social = {
+  ...config.footer.social,
+  rss: { label: lang === 'en' ? 'English RSS' : '中文 RSS', url: localizedPath('/rss.xml', lang) }
+}
+---
+
+<footer class='mx-auto mb-5 mt-16'>
+  <div class='flex items-center gap-y-3 border-t pt-5 max-sm:flex-col sm:justify-between'>
+    <div
+      class='flex items-center gap-x-4 gap-y-2 text-muted-foreground max-sm:flex-col [&_a]:text-foreground'
+    >
+      <span>© {new Date().getFullYear()} {config.author}</span>
+      {
+        config.footer.credits && (
+          <span>
+            <a href='https://github.com/withastro/astro' target='_blank' rel='noopener'>
+              Astro
+            </a>
+            &amp;
+            <a href='https://github.com/cworld1/astro-theme-pure' target='_blank' rel='noopener'>
+              Pure
+            </a>
+            theme powered
+          </span>
+        )
+      }
+    </div>
+    <div class='flex items-center gap-x-4'>
+      {
+        Object.entries(social).map(([platform, { label, url }]) => (
+          <a
+            class='inline-block text-muted-foreground transition-all hover:text-foreground'
+            href={url}
+            aria-label={label}
+            title={label}
+          >
+            <Icon name={platform as keyof typeof config.footer.social} />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</footer>
