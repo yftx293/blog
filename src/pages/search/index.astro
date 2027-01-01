@@ -4,21 +4,21 @@ import PageLayout from '@/layouts/BaseLayout.astro'
 import SiteSearch from '@/components/search/SiteSearch.astro'
 
 const meta = {
-  description: 'Search relative posts of the whole blog',
+  description: '搜索博客中的文章和笔记',
   noindex: true,
-  title: 'Search'
+  title: '搜索'
 }
 ---
 
 <PageLayout {meta}>
-  <Button title='Back' href='/blog' style='back' />
+  <Button title='返回' href='/blog' style='back' />
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
-      <h1 class='mb-6 text-3xl font-medium'>Search</h1>
+      <h1 class='mb-6 text-3xl font-medium'>搜索</h1>
     </div>
 
     <div id='content' class='animate'>
-      <p>Enter a search term or phrase to search the blog.</p>
+      <p>输入至少两个字符，搜索文章和笔记。</p>
       <SiteSearch />
     </div>
   </main>

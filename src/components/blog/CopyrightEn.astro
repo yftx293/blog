@@ -7,6 +7,8 @@ import config from 'virtual:config'
 import { Icon } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 
+import { articleShareLinks } from './share-links'
+
 // Shared bilingual copyright card: retain the theme's sharing and QR interactions.
 interface Props {
   data: CollectionEntry<'blog' | 'blogEn'>['data']
@@ -23,17 +25,8 @@ const en = lang === 'en'
 
 const image = typeof heroImage?.src === 'string' ? heroImage?.src : (heroImage?.src?.src ?? '')
 
-const shares = {
-  weibo: {
-    link: `http://service.weibo.com/share/share.php?url=${Astro.url}&title=${title}&pic=${image}`
-  },
-  x: {
-    link: `https://x.com/intent/tweet?text='${title}'&url='${Astro.url}'`
-  },
-  bluesky: {
-    link: `https://bsky.app/intent/compose?text=${title}%0A${Astro.url}`
-  }
-} as const
+const url = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href
+const shares = articleShareLinks(url, title, image)
 ---
 
 <div
@@ -103,7 +96,7 @@ const shares = {
       {
         config.content.share.map((share) => (
           <a
-            href={shares[share].link}
+            href={shares[share]}
             target='_blank'
             rel='noopener noreferrer'
             id={`share-${share}`}

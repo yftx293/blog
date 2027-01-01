@@ -90,9 +90,22 @@ const label = lang === 'en' ? 'Search posts and notes' : '搜索文章和笔记'
       }
 
       input.addEventListener('input', () => {
+        const url = new URL(location.href)
+        const query = input.value.trim()
+        if (query) url.searchParams.set('q', query)
+        else url.searchParams.delete('q')
+        history.replaceState(history.state, '', url)
+        activeRequest?.abort()
         if (timer) clearTimeout(timer)
         timer = setTimeout(runSearch, 180)
       })
+      const restore = () => {
+        clearTimeout(timer)
+        input.value = new URL(location.href).searchParams.get('q') ?? ''
+        void runSearch()
+      }
+      window.addEventListener('popstate', restore)
+      restore()
     }
   }
 
@@ -164,14 +177,14 @@ const label = lang === 'en' ? 'Search posts and notes' : '搜索文章和笔记'
     padding: 0;
   }
 
-  .local-search-item {
+  .local-search-results :global(.local-search-item) {
     border: 1px solid hsl(var(--border));
     border-radius: calc(var(--radius) + 2px);
     padding: 0.85rem 1rem;
     background: hsl(var(--muted) / 0.35);
   }
 
-  .local-search-title {
+  .local-search-results :global(.local-search-title) {
     color: hsl(var(--foreground));
     font-size: 1rem;
     font-weight: 600;
@@ -179,17 +192,17 @@ const label = lang === 'en' ? 'Search posts and notes' : '搜索文章和笔记'
     text-decoration: none;
   }
 
-  .local-search-title:hover {
+  .local-search-results :global(.local-search-title:hover) {
     color: hsl(var(--primary));
   }
 
-  .local-search-meta {
+  .local-search-results :global(.local-search-meta) {
     margin-top: 0.25rem;
     color: hsl(var(--muted-foreground));
     font-size: 0.82rem;
   }
 
-  .local-search-excerpt {
+  .local-search-results :global(.local-search-excerpt) {
     margin: 0.5rem 0 0;
     color: hsl(var(--muted-foreground));
     font-size: 0.92rem;
