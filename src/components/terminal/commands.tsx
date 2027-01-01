@@ -1,6 +1,6 @@
 import { getLangFromUrl } from '@/i18n/ui'
 
-import { SOCIAL_LINKS } from './fs/content'
+import { PROFILE, SOCIAL_LINKS } from './fs/content'
 import { displayPath, getNode, parentOf, prettyPath, resolvePath } from './fs/path'
 import type { DirNode, FsNode } from './fs/types'
 import { findPostPath, resolveOpenHref } from './routes'
@@ -77,7 +77,7 @@ export const commands: CommandRegistry = {
           kind: 'node',
           node: (
             <span>
-              <span className='wt-tone-primary'>Yu</span>
+              <span className='wt-tone-primary'>Yu · AI Product Engineer</span>
               <span className='wt-tone-muted'> · 信息与计算科学本科生</span>
             </span>
           )
@@ -85,9 +85,8 @@ export const commands: CommandRegistry = {
         {
           kind: 'text',
           tone: 'muted',
-          text: '  ↳ AI Agent、Coding Agent、LLM 应用与相关工程系统'
+          text: '  ↳ ' + PROFILE
         },
-        { kind: 'text', tone: 'muted', text: '  ↳ 学习后端与 AI Infra' },
         { kind: 'spacer' },
         { kind: 'text', tone: 'muted', text: 'next: try `about`, `blog`, or `notes`' }
       ])

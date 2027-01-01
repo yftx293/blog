@@ -13,30 +13,18 @@ type Props = {
 
 const SCROLL_LINE = 64
 
-export default function PostViewer({
-  meta,
-  html,
-  headings,
-  status,
-  error,
-  onClose
-}: Props) {
+export default function PostViewer({ meta, html, headings, status, error, onClose }: Props) {
+  const en = document.documentElement.lang.startsWith('en')
   const bodyRef = useRef<HTMLDivElement | null>(null)
   const [activeSlug, setActiveSlug] = useState<string | null>(null)
   const [tocOpen, setTocOpen] = useState(false)
 
-  // Blur whatever was focused (usually the terminal prompt) so keys
-  // like `g`/`j`/`k`/`1` aren't typed into it instead.
   useEffect(() => {
-    const active = document.activeElement
-    if (active && active instanceof HTMLElement) active.blur()
+    bodyRef.current?.focus({ preventScroll: true })
   }, [])
 
   // h2-only nav targets — keeps `1`–`9` shortcuts to a meaningful set.
-  const navHeadings = useMemo(
-    () => headings.filter((h) => h.depth === 2),
-    [headings]
-  )
+  const navHeadings = useMemo(() => headings.filter((h) => h.depth === 2), [headings])
 
   // scroll-spy: track which heading is currently nearest the top.
   useEffect(() => {
@@ -44,7 +32,10 @@ export default function PostViewer({
     const body = bodyRef.current
     if (!body) return
     const all = headings
-      .map((h) => ({ slug: h.slug, el: body.querySelector(`#${cssEscape(h.slug)}`) as HTMLElement | null }))
+      .map((h) => ({
+        slug: h.slug,
+        el: body.querySelector(`#${cssEscape(h.slug)}`) as HTMLElement | null
+      }))
       .filter((x): x is { slug: string; el: HTMLElement } => !!x.el)
     if (all.length === 0) return
     const onScroll = () => {
@@ -65,10 +56,6 @@ export default function PostViewer({
   // ? toggle toc.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // The viewer is modal — it owns the keyboard regardless of which
-      // DOM element technically has focus (the terminal input below
-      // this overlay stays focused, so a tag-based guard would block
-      // every key).
       if (e.key === 'Escape') {
         e.preventDefault()
         e.stopPropagation()
@@ -143,12 +130,25 @@ export default function PostViewer({
         <span className='dev-viewer-title'>{meta.title ?? meta.slug}</span>
         {meta.date && <span className='dev-viewer-date'>· {meta.date}</span>}
         <span className='dev-viewer-spacer' />
-        <span className='dev-viewer-hint'>
-          <span className='wt-kbd'>?</span> toc · <span className='wt-kbd'>g</span>/<span className='wt-kbd'>G</span> top/end · <span className='wt-kbd'>q</span> close
-        </span>
+        <div className='dev-viewer-hint'>
+          {headings.length > 0 && (
+            <button
+              type='button'
+              className='dev-action'
+              aria-expanded={tocOpen}
+              onClick={() => setTocOpen((open) => !open)}
+            >
+              <span className='wt-kbd'>?</span> {en ? 'Contents' : '目录'}
+            </button>
+          )}
+          <span className='dev-viewer-keys'>g/G {en ? 'top/end' : '顶部/底部'}</span>
+          <button type='button' className='dev-action' onClick={onClose}>
+            <span className='wt-kbd'>q</span> {en ? 'Back' : '返回'}
+          </button>
+        </div>
       </div>
 
-      <div className='dev-viewer-body' ref={bodyRef}>
+      <div className='dev-viewer-body' ref={bodyRef} tabIndex={-1}>
         {status === 'loading' && (
           <div className='dev-viewer-status wt-tone-muted'>⠋ loading {meta.slug}…</div>
         )}
@@ -176,14 +176,15 @@ export default function PostViewer({
         >
           <div className='dev-viewer-toc-panel'>
             <div className='dev-viewer-toc-head'>
-              <span>contents</span>
-              <span className='wt-tone-muted'>
+              <span>{en ? 'Contents' : '目录'}</span>
+              <button type='button' className='dev-action' onClick={() => setTocOpen(false)}>
+                {en ? 'Close' : '关闭'}
+              </button>
+              <span className='wt-tone-muted dev-viewer-keys'>
                 <span className='wt-kbd'>1-9</span> jump · <span className='wt-kbd'>Esc</span> close
               </span>
             </div>
-            {headings.length === 0 && (
-              <div className='wt-tone-muted'>(no headings)</div>
-            )}
+            {headings.length === 0 && <div className='wt-tone-muted'>(no headings)</div>}
             {headings.map((h, i) => {
               const navIdx = navHeadings.findIndex((nh) => nh.slug === h.slug)
               const numKey = navIdx >= 0 && navIdx < 9 ? String(navIdx + 1) : null

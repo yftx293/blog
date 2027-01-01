@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-
 import { trackSiteEvent } from '@/lib/analytics'
+import { useCallback, useEffect, useState } from 'react'
 
 import DevMode from './DevMode'
 import { fetchSiteFs } from './fs/client'
@@ -30,7 +29,7 @@ function isEditable(target: EventTarget | null): boolean {
   return false
 }
 
-function DevModeLoading({ failed }: { failed: boolean }) {
+function DevModeLoading({ failed, onExit }: { failed: boolean; onExit: () => void }) {
   return (
     <div className='dev-root' role='dialog' aria-label='dev mode terminal'>
       <div className='dev-chrome'>
@@ -43,7 +42,9 @@ function DevModeLoading({ failed }: { failed: boolean }) {
           <span className='dev-chrome-title'>dev mode</span>
         </div>
         <div className='dev-chrome-hint'>
-          press <span className='wt-kbd'>Esc</span> to leave
+          <button type='button' className='dev-action' onClick={onExit}>
+            {document.documentElement.lang.startsWith('en') ? 'Exit' : '退出'}
+          </button>
         </div>
       </div>
       <div className='dev-body'>
@@ -141,6 +142,6 @@ export default function DevModeHost() {
   }, [mode])
 
   if (mode !== 'dev') return null
-  if (!fs) return <DevModeLoading failed={loadFailed} />
+  if (!fs) return <DevModeLoading failed={loadFailed} onExit={exit} />
   return <DevMode fs={fs} onExit={exit} />
 }

@@ -1,5 +1,5 @@
-import { updateSiteTheme } from '@/lib/site-theme'
 import { trackSiteEvent } from '@/lib/analytics'
+import { updateSiteTheme } from '@/lib/site-theme'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import JoJo from '../mascot/JoJo'
@@ -368,11 +368,14 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
     }
   }
 
-  const focusInput = () => inputRef.current?.focus()
+  const focusInput = () => {
+    if (!viewer) inputRef.current?.focus()
+  }
+  const en = document.documentElement.lang.startsWith('en')
 
   return (
     <div className='dev-root' role='dialog' aria-label='dev mode terminal' onClick={focusInput}>
-      <div className='dev-chrome'>
+      <div className='dev-chrome' inert={!!viewer}>
         <div className='dev-chrome-left'>
           <div className='dev-chrome-dots' aria-hidden>
             <span />
@@ -386,12 +389,13 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
           </span>
         </div>
         <div className='dev-chrome-hint'>
-          press <span className='wt-kbd'>Esc</span> or type{' '}
-          <code className='wt-tone-primary'>exit</code> to leave
+          <button type='button' className='dev-action' onClick={onExit}>
+            <span className='wt-kbd'>Esc</span> {en ? 'Exit' : '退出'}
+          </button>
         </div>
       </div>
 
-      <div className='dev-body' ref={bodyRef}>
+      <div className='dev-body' ref={bodyRef} inert={!!viewer}>
         {/* boot sequence */}
         <div className='dev-boot' aria-live='polite'>
           {bootLines.map((l, i) => (

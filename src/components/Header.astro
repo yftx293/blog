@@ -45,10 +45,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 ---
 
 <header-component
-  class='group sticky top-4 z-[70] mb-12 flex items-center justify-between rounded-xl border border-transparent max-sm:py-1 sm:rounded-2xl'
+  class='group sticky top-4 z-[70] mb-12 flex items-center justify-between rounded-xl border border-transparent max-md:py-1 md:rounded-2xl'
 >
   <a
-    class='z-30 text-xl font-semibold group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3'
+    class='z-30 text-xl font-semibold group-[.not-top]:ms-2 md:group-[.not-top]:ms-3'
     style='transition:margin-inline 0.3s'
     href={homeHref}
     aria-label='Brand'>{config.title}</a
@@ -58,14 +58,14 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     {/* Menu links */}
     <div
       id='headerExpandContent'
-      class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-sm:absolute max-sm:opacity-0 max-sm:group-[.not-top]:border-border max-sm:group-[.expanded.not-top]:bg-background max-sm:group-[.not-top]:px-4 max-sm:group-[.not-top]:py-2 sm:grid-rows-1'
+      class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-md:absolute max-md:opacity-0 max-md:group-[.not-top]:border-border max-md:group-[.expanded.not-top]:bg-background max-md:group-[.not-top]:px-4 max-md:group-[.not-top]:py-2 md:grid-rows-1'
     >
-      <div class='flex flex-col items-center justify-center overflow-hidden sm:flex-row'>
+      <div class='flex flex-col items-center justify-center overflow-hidden md:flex-row'>
         {
           menu.map((item) => (
             <a
               href={item.link}
-              class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary sm:w-fit sm:px-3'
+              class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary md:w-fit md:px-3'
               aria-label={item.title}
               aria-current={
                 currentPath === item.link || currentPath.startsWith(`${item.link}/`)
@@ -77,8 +77,8 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
             </a>
           ))
         }
-        <div class='flex w-full grow flex-row justify-end gap-x-3 sm:w-fit sm:gap-x-5'>
-          <a class='px-1 py-2 transition-none sm:px-2' href={searchHref} title={t('nav.search')}>
+        <div class='flex w-full grow flex-row justify-end gap-x-3 md:w-fit md:gap-x-5'>
+          <a class='px-1 py-2 transition-none md:px-2' href={searchHref} title={t('nav.search')}>
             <span class='sr-only'>{t('nav.search')}</span>
             <Icon name='search' class='size-5' />
           </a>
@@ -91,7 +91,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       <LanguageSwitcher lang={lang} />
       <button
         id='toggleDevMode'
-        class='group/dev box-content h-5 rounded-md border p-1.5 font-mono text-xs leading-5 tracking-tight text-muted-foreground transition-colors hover:bg-border hover:text-primary sm:group-[.not-top]:rounded-xl'
+        class='group/dev box-content h-5 rounded-md border p-1.5 font-mono text-xs leading-5 tracking-tight text-muted-foreground transition-colors hover:bg-border hover:text-primary md:group-[.not-top]:rounded-xl'
         aria-label='Enter dev mode'
         title='dev mode (press `)'
       >
@@ -99,7 +99,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       </button>
       <button
         id='toggleDarkMode'
-        class='group/dark relative box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border sm:group-[.not-top]:rounded-xl'
+        class='group/dark relative box-content size-5 rounded-md border p-1.5 transition-colors hover:bg-border md:group-[.not-top]:rounded-xl'
       >
         <span class='sr-only'>{t('nav.toggleDarkMode')}</span>
         <Icon class='theme-icon system size-5 group-hover/dark:text-primary' name='computer' />
@@ -109,7 +109,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       <button
         id='toggleMenu'
         type='button'
-        class='rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl'
+        class='rounded-md border p-1.5 transition-colors hover:bg-border md:hidden md:group-[.not-top]:rounded-xl'
         aria-controls='headerExpandContent'
         aria-expanded='false'
       >
@@ -135,7 +135,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
   class Header extends HTMLElement {
     private toggleMenuBtn: HTMLElement | null = null
 
-    private mobile = window.matchMedia('(width < 640px)')
+    private mobile = window.matchMedia('(width < 768px)')
     private resetMenu = () => this.setMenuExpanded(false)
     private handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || !this.classList.contains('expanded')) return
@@ -239,7 +239,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       transform: translateY(-5rem);
     }
   }
-  @media (min-width: 800px) {
+  @media (min-width: 960px) {
     header-component.not-top {
       margin-inline: 8%;
     }
@@ -249,7 +249,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
   }
 
   /* header menu */
-  @media (width < 640px) {
+  @media (width < 768px) {
     #headerExpandContent {
       top: calc(100% + 0.5rem);
       grid-template-rows: 0fr;

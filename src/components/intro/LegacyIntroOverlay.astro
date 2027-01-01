@@ -42,7 +42,7 @@ const labels = isEn
     }
 ---
 
-<div id='intro-overlay' class='intro-overlay' aria-hidden='true'>
+<dialog id='intro-overlay' class='intro-overlay' aria-label={labels.enter}>
   <canvas id='intro-canvas'></canvas>
   <div class='intro-hud' id='intro-hud'>
     <div class='intro-pipe'>
@@ -53,7 +53,7 @@ const labels = isEn
       <div class='intro-stage'><i></i><span>decode</span></div>
     </div>
   </div>
-  <div class='intro-card' id='intro-card' aria-hidden='true'>
+  <div class='intro-card' id='intro-card' inert>
     <img
       class='intro-av'
       id='intro-av'
@@ -68,7 +68,7 @@ const labels = isEn
   <button id='intro-skip' class='intro-skip' type='button' aria-label={labels.skipAria}
     >{labels.skip}</button
   >
-</div>
+</dialog>
 
 <button id='intro-replay' class='intro-replay' type='button' aria-label={labels.replayAria}
   >{labels.replay}</button
@@ -102,7 +102,20 @@ const labels = isEn
 </script>
 
 <style is:global>
+  html:has(.intro-overlay[open]) {
+    overflow: hidden;
+  }
+  .intro-overlay::backdrop {
+    background: transparent;
+  }
   .intro-overlay {
+    margin: 0;
+    padding: 0;
+    border: none;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -586,7 +599,10 @@ const labels = isEn
       // hold on the avatar + 进入 button
       if (landed) return
       landed = true
-      if (card) card.classList.add('show')
+      if (card) {
+        card.inert = false
+        card.classList.add('show')
+      }
       ctaShownAt = performance.now()
       trackIntro('intro_cta_view', 'enter', { time_to_cta_ms: elapsedMs() })
     }
@@ -594,10 +610,16 @@ const labels = isEn
       // visitor chose to enter → fade to real homepage (kept in DOM for 重播)
       if (revealing) return
       revealing = true
-      if (card) card.classList.remove('show')
+      if (card) {
+        card.inert = true
+        card.classList.remove('show')
+      }
       overlay.classList.add('intro-done')
       setTimeout(function () {
         cancelAnimationFrame(raf)
+        overlay.close()
+        if (playSource === 'first_visit')
+          document.querySelector('header-component a')?.focus({ preventScroll: true })
         overlay.classList.add('intro-idle')
         overlay.classList.remove('intro-done')
       }, 1000)
@@ -675,7 +697,10 @@ const labels = isEn
       if (card) card.classList.remove('show')
       hud.style.opacity = ''
       hud.classList.remove('show')
+      if (card) card.inert = true
       overlay.classList.remove('intro-idle')
+      if (!overlay.open) overlay.showModal()
+      skipBtn?.focus({ preventScroll: true })
       overlay.classList.remove('intro-done')
       try {
         localStorage.setItem('intro-seen-at', String(Date.now()))
@@ -708,6 +733,17 @@ const labels = isEn
         trackIntro('intro_skip', 'skip', exitProperties())
         reveal()
       })
+    overlay.addEventListener('cancel', function (event) {
+      event.preventDefault()
+      if (!revealing) skipBtn.click()
+    })
+    overlay.addEventListener('keydown', function (event) {
+      event.stopPropagation()
+      if (event.key === 'Tab' && !landed) {
+        event.preventDefault()
+        skipBtn.focus()
+      }
+    })
     var enterBtn = document.getElementById('intro-enter')
     if (enterBtn)
       enterBtn.addEventListener('click', function (e) {
@@ -737,6 +773,8 @@ const labels = isEn
       seen = seenAtMain > 0 && Date.now() - seenAtMain < 24 * 60 * 60 * 1000
     } catch (e) {}
     if (!seen && !reduce) {
+      overlay.showModal()
+      skipBtn.focus({ preventScroll: true })
       var fontReady =
         document.fonts && document.fonts.load ? document.fonts.load('700 120px "Satoshi"') : null
       Promise.race([
@@ -745,7 +783,7 @@ const labels = isEn
           setTimeout(r, 700)
         })
       ]).then(function () {
-        play('first_visit')
+        if (!revealing) play('first_visit')
       })
     } else {
       overlay.classList.add('intro-idle') // hidden on repeat visits; 重播 re-runs it

@@ -26,20 +26,18 @@ If you're poking around:
   github           — open GitHub
 `
 
-export const ABOUT_TEXT = `Yu
-信息与计算科学本科生
+export const PROFILE = 'AI 原生产品、智能体系统与软件工程'
+export const ABOUT_TEXT = `Yu · AI Product Engineer
+信息与计算科学专业本科在读，主要关注${PROFILE}。
 
-关注 AI Agent、Coding Agent、LLM 应用与相关工程系统。
-同时学习后端与 AI Infra。
-
-这个博客记录技术学习、项目实践、源码阅读和思考。
+数学是我的学科背景，工程是我探索想法的方式，而设计与审美则影响着我对产品的判断。
 `
 
-export const NOW_TEXT = `Now:
+export const NOW_TEXT = `当前探索
 
-- 学习 AI Agent、Coding Agent 与 LLM 应用
-- 学习后端与 AI Infra
-- 记录技术学习、项目实践与源码阅读
+- 智能体运行时、上下文工程、记忆机制与多智能体协作
+- 个人上下文与主动智能
+- AI 原生产品与人机交互
 `
 
 export const PERSONALITY_TEXT = `# personality.conf
