@@ -1,15 +1,21 @@
-{/* 站内搜索：走 /api/search.json（terminal 的 search 命令同款后端），dev/prod 行为一致 */}
-<joye-site-search>
+---
+import { getLangFromUrl } from '@/i18n/ui'
+
+const lang = getLangFromUrl(Astro.url)
+const label = lang === 'en' ? 'Search posts and notes' : '搜索文章和笔记'
+---
+
+<joye-site-search data-lang={lang}>
   <aside class='form my-4'>
     <div id='local-site-search' class='local-search'>
       <input
         id='local-search-input'
         class='local-search-input'
         type='search'
-        placeholder='Search posts and notes...'
+        placeholder={label + '…'}
         autocomplete='off'
         spellcheck='false'
-        aria-label='Search posts and notes'
+        aria-label={label}
       />
       <div id='local-search-status' class='local-search-status' aria-live='polite'></div>
       <ol id='local-search-results' class='local-search-results'></ol>
@@ -33,6 +39,8 @@
       if (this.dataset.ready === 'true') return
       this.dataset.ready = 'true'
 
+      const lang = this.dataset.lang === 'en' ? 'en' : 'zh'
+      const en = lang === 'en'
       const input = this.querySelector<HTMLInputElement>('#local-search-input')
       const status = this.querySelector<HTMLElement>('#local-search-status')
       const results = this.querySelector<HTMLOListElement>('#local-search-results')
@@ -42,7 +50,7 @@
       let activeRequest: AbortController | undefined
 
       const renderResults = (items: LocalSearchResult[]) => {
-        results.replaceChildren(...items.map((item) => createResultItem(item)))
+        results.replaceChildren(...items.map((item) => createResultItem(item, en)))
       }
 
       const runSearch = async () => {
@@ -56,10 +64,9 @@
         }
 
         activeRequest = new AbortController()
-        status.textContent = 'Searching...'
+        status.textContent = en ? 'Searching…' : '搜索中…'
 
         try {
-          const lang = window.location.pathname.startsWith('/en') ? 'en' : 'zh'
           const response = await fetch(
             `/api/search.json?q=${encodeURIComponent(query)}&limit=10&lang=${lang}`,
             { signal: activeRequest.signal }
@@ -67,13 +74,17 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`)
           const payload = (await response.json()) as { results: LocalSearchResult[] }
           renderResults(payload.results)
-          status.textContent =
-            payload.results.length === 0
-              ? 'No results.'
-              : `${payload.results.length} result${payload.results.length === 1 ? '' : 's'}`
+          const count = payload.results.length
+          status.textContent = en
+            ? count
+              ? `${count} result${count === 1 ? '' : 's'}`
+              : 'No results.'
+            : count
+              ? `找到 ${count} 条结果`
+              : '未找到结果。'
         } catch (error) {
           if (error instanceof DOMException && error.name === 'AbortError') return
-          status.textContent = 'Search failed.'
+          status.textContent = en ? 'Search failed.' : '搜索失败，请稍后重试。'
           results.replaceChildren()
         }
       }
@@ -85,7 +96,7 @@
     }
   }
 
-  function createResultItem(item: LocalSearchResult) {
+  function createResultItem(item: LocalSearchResult, en: boolean) {
     const li = document.createElement('li')
     li.className = 'local-search-item'
 
@@ -96,7 +107,10 @@
 
     const meta = document.createElement('div')
     meta.className = 'local-search-meta'
-    meta.textContent = [item.collection === 'blog' ? 'Blog' : 'Notes', item.date]
+    meta.textContent = [
+      item.collection === 'blog' ? (en ? 'Blog' : '文章') : en ? 'Notes' : '笔记',
+      item.date
+    ]
       .filter(Boolean)
       .join(' · ')
 

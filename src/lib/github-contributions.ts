@@ -88,7 +88,10 @@ export function parsePublicContributionsHtml(html: string): ContributionsPayload
     if (!date) continue
     const level = clampLevel(readAttr(attrs, 'data-level'))
     const id = readAttr(attrs, 'id')
-    const count = id && countsById.has(id) ? countsById.get(id)! : level > 0 ? level : 0
+    // A colour quartile is not a contribution count. Let the JSON mirror
+    // supply the calendar if GitHub changes its tooltip markup.
+    const count = id ? countsById.get(id) : undefined
+    if (count === undefined || !Number.isSafeInteger(count)) return null
     contributions.push({ date, count, level })
   }
 
@@ -203,14 +206,18 @@ async function fetchViaPublicMirror(
     total?: { lastYear?: number }
     contributions?: Array<{ date?: string; count?: number; level?: number }>
   }
-  const contributions = (payload.contributions ?? [])
-    .filter((d): d is { date: string; count: number; level: number } => typeof d.date === 'string')
-    .map((d) => ({
-      date: d.date,
-      count: Number.isFinite(Number(d.count)) ? Number(d.count) : 0,
-      level: clampLevel(d.level)
-    }))
-    .sort((a, b) => a.date.localeCompare(b.date))
+  const contributions: Contribution[] = []
+  for (const { date, count, level } of payload.contributions ?? []) {
+    if (
+      typeof date !== 'string' ||
+      typeof count !== 'number' ||
+      !Number.isSafeInteger(count) ||
+      count < 0
+    )
+      return null
+    contributions.push({ date, count, level: clampLevel(level) })
+  }
+  contributions.sort((a, b) => a.date.localeCompare(b.date))
 
   if (contributions.length === 0) return null
 

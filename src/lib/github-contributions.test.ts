@@ -99,6 +99,18 @@ describe('fetchGitHubContributions', () => {
     expect(calls).toEqual(['https://github.com/users/yftx293/contributions'])
   })
 
+  test('uses the mirror when an active cell is missing its count', async () => {
+    const incomplete = sampleHtml.replace('12 contributions', 'unknown')
+    expect(parsePublicContributionsHtml(incomplete)).toBeNull()
+    const fetcher = (async (input: string | URL | Request) =>
+      String(input).includes('jogruber.de')
+        ? Response.json({ contributions: [{ date: '2026-10-02', count: 12, level: 3 }] })
+        : new Response(incomplete)) as typeof fetch
+    const result = await fetchGitHubContributions('yftx293', { fetcher })
+    expect(result.ok && result.data.source).toBe('public-api')
+    expect(result.ok && result.data.total.lastYear).toBe(12)
+  })
+
   test('falls back to public JSON mirror when GraphQL and public HTML fail', async () => {
     const calls: string[] = []
     const fetcher = (async (input: string | URL | Request) => {
@@ -120,6 +132,15 @@ describe('fetchGitHubContributions', () => {
       expect(result.data.total.lastYear).toBe(9)
     }
     expect(calls.length).toBe(3)
+  })
+
+  test('does not report a missing mirror count as zero', async () => {
+    const fetcher = (async () =>
+      Response.json({
+        contributions: [{ date: '2026-10-02', level: 3 }]
+      })) as typeof fetch
+    const result = await fetchGitHubContributions('yftx293', { fetcher })
+    expect(result.ok).toBe(false)
   })
 
   test('returns 502 when every upstream fails', async () => {
