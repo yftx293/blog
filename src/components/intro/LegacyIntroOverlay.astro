@@ -137,6 +137,14 @@ const labels = isEn
     backdrop-filter: blur(6px);
     transition: 0.25s;
   }
+  @media (max-width: 767px) {
+    .intro-replay {
+      position: static;
+      display: block;
+      margin: 1.5rem auto;
+      opacity: 1;
+    }
+  }
   .intro-replay:hover {
     opacity: 1;
     color: hsl(var(--foreground));

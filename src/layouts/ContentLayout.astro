@@ -31,7 +31,7 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
     <div
       id='sidebar-shade'
       class='fixed top-0 start-0 w-full h-full'
-      style='display:none;background-color:#00000091;z-index:31'
+      style='display:none;background-color:#00000091;z-index:71'
     >
     </div>
 
@@ -90,6 +90,7 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
     if (!sidebar) return
 
     sidebar.classList.add('show')
+    sidebar.querySelector('a')?.focus({ preventScroll: true })
     if (sidebarShade) sidebarShade.style.display = 'block'
     sidebarButton?.setAttribute('aria-expanded', 'true')
   }
@@ -117,7 +118,10 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
 
   window.addEventListener('hashchange', closeSidebar)
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeSidebar()
+    if (event.key === 'Escape' && sidebar?.classList.contains('show')) {
+      closeSidebar()
+      sidebarButton?.focus({ preventScroll: true })
+    }
   })
 
   sidebarButton?.setAttribute('aria-expanded', 'false')
@@ -140,7 +144,11 @@ const { meta, highlightColor, back = '/', ...props } = Astro.props
     }
   }
   @media (max-width: 767px) {
-    aside.show {
+    #sidebar.show {
+      z-index: 72;
+      max-width: calc(100vw - 3rem);
+      height: 100dvh !important;
+      overscroll-behavior: contain;
       display: block !important;
       opacity: 1;
       animation: none !important;

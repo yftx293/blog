@@ -67,7 +67,6 @@ const latestNotes = allNotes
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
   {/* Jojo on → the build-the-site intro replaces the particle intro and the ASCII mascot */}
-  {!__JOJO__ && <LegacyIntroOverlay />}
   <JojoIntro />
   <main class='home-page flex w-full flex-col items-center'>
     <section
@@ -215,4 +214,5 @@ const latestNotes = allNotes
     </div>
     <Quote class='mt-12' lang='zh' />
   </main>
+  {!__JOJO__ && <LegacyIntroOverlay />}
 </PageLayout>

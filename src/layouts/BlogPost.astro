@@ -8,7 +8,6 @@ import 'katex/dist/katex.min.css'
 
 import { getLangFromUrl } from '@/i18n/ui'
 
-import { MediumZoom } from 'astro-pure/advanced'
 import { ArticleBottom, Hero } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/ContentLayout.astro'
 import CopyrightEn from '@/components/blog/CopyrightEn.astro'
@@ -113,12 +112,13 @@ const breadcrumbLd = {
   }
 
   <slot />
+  {integ.mediumZoom.enable && <span hidden data-zoom-selector={integ.mediumZoom.selector} />}
 
   <Fragment slot='bottom'>
     {/* Copyright */}
     <CopyrightEn {data} />
     {/* Jojo: end-of-post card (static, one short reaction) */}
-    <JojoArticleEnd lang={lang === 'en' ? 'en' : 'zh'} comments={!!data.comment} />
+    <JojoArticleEnd lang={lang === 'en' ? 'en' : 'zh'} comments={!!(data.comment && integ.waline.enable && integ.waline.server)} />
     {/* Article recommend */}
     {
       recommend && (
@@ -136,4 +136,16 @@ const breadcrumbLd = {
   <slot name='bottom-sidebar' slot='bottom-sidebar' />
 </PageLayout>
 
-{integ.mediumZoom.enable && <MediumZoom />}
+<script>
+  import mediumZoom from 'medium-zoom'
+
+  const selector = document.querySelector<HTMLElement>('[data-zoom-selector]')?.dataset.zoomSelector
+  if (selector) mediumZoom(selector, { background: 'hsl(var(--background) / 0.8)' })
+</script>
+
+<style is:global>
+  .medium-zoom-overlay,
+  .medium-zoom-image--opened {
+    z-index: 999;
+  }
+</style>

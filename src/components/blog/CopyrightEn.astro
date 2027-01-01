@@ -4,7 +4,6 @@ import { formatDate } from '@/i18n/date'
 import { getLangFromUrl } from '@/i18n/ui'
 import config from 'virtual:config'
 
-import { QRCode } from 'astro-pure/advanced'
 import { Icon } from 'astro-pure/user'
 import { cn } from 'astro-pure/utils'
 
@@ -71,7 +70,7 @@ const shares = {
       <span>{en ? 'Copyright' : '版权'}</span>
       <a
         class='text-sm text-foreground max-sm:place-self-center'
-        href='https://creativecommons.org/licenses/by/4.0/'
+        href='https://creativecommons.org/licenses/by-nc-sa/4.0/'
         target='_blank'
         rel='noopener noreferrer'
       >
@@ -85,12 +84,18 @@ const shares = {
     <div class='flex flex-row gap-3'>
       <button
         id='copy-link'
+        type='button'
+        aria-label={en ? 'Copy article link' : '复制文章链接'}
         class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
       >
         <Icon class='size-5' name='link' />
       </button>
       <button
         id='get-qrcode'
+        type='button'
+        aria-label={en ? 'Article QR code' : '文章二维码'}
+        aria-expanded='false'
+        aria-controls='qrcode-container'
         class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
       >
         <Icon class='size-5' name='qrcode' />
@@ -102,6 +107,7 @@ const shares = {
             target='_blank'
             rel='noopener noreferrer'
             id={`share-${share}`}
+            aria-label={(en ? 'Share on ' : '分享到 ') + share}
             class='group rounded-full bg-muted p-1 text-muted-foreground transition-colors hover:text-primary sm:p-1.5'
           >
             <Icon class='size-5' name={share} />
@@ -109,10 +115,9 @@ const shares = {
         ))
       }
     </div>
-    <QRCode
-      aria-expanded='false'
-      class='absolute z-10 -mt-2 box-content max-h-0 max-w-44 overflow-hidden rounded-xl border bg-muted p-4 opacity-0 transition-all duration-300 ease-in-out aria-expanded:max-h-44 aria-expanded:translate-y-4 aria-expanded:opacity-100'
-    />
+    <div id='qrcode-container' hidden>
+      <img width='192' height='192' alt={en ? 'Scan to read this article' : '扫码阅读本文'} />
+    </div>
   </div>
 </div>
 
@@ -128,27 +133,62 @@ const shares = {
 </div>
 
 <script>
+  import { renderSVG } from 'uqr'
+
   import { showToast } from 'astro-pure/utils'
 
-  // Copy link
-  const copyLink = document.getElementById('copy-link')
-  copyLink?.addEventListener('click', () => {
-    navigator.clipboard.writeText(window.location.href)
-    // Show toast
-    showToast({
-      message: document.documentElement.lang.startsWith('zh') ? '链接已复制' : 'Link copied!'
-    })
-  })
-
-  // QRCode
-  const getQRCode = document.getElementById('get-qrcode')
-  const qrcodeContainer = document.getElementById('qrcode-container')
-  if (!qrcodeContainer) throw new Error('qrcode container not found')
-  getQRCode?.addEventListener('click', () => {
-    if (qrcodeContainer.ariaExpanded === 'true') {
-      qrcodeContainer.ariaExpanded = 'false'
-    } else {
-      qrcodeContainer.ariaExpanded = 'true'
+  const zh = document.documentElement.lang.startsWith('zh')
+  document.getElementById('copy-link')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      showToast({ message: zh ? '链接已复制' : 'Link copied!' })
+    } catch {
+      showToast({
+        message: zh
+          ? '复制失败，请手动复制地址栏链接'
+          : 'Copy failed. Copy the URL from the address bar.'
+      })
     }
   })
+
+  const button = document.getElementById('get-qrcode')
+  const panel = document.getElementById('qrcode-container')
+  const image = panel?.querySelector('img')
+  if (button && panel && image) {
+    const setOpen = (open: boolean) => {
+      if (open && !image.src) {
+        const url = location.origin + location.pathname
+        image.src =
+          'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(renderSVG(url, { border: 4 }))
+      }
+      panel.hidden = !open
+      button.setAttribute('aria-expanded', String(open))
+    }
+    button.addEventListener('click', () => setOpen(panel.hidden))
+    document.addEventListener('pointerdown', (event) => {
+      if (panel.hidden || !(event.target instanceof Node)) return
+      if (!panel.contains(event.target) && !button.contains(event.target)) setOpen(false)
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) {
+        setOpen(false)
+        button.focus()
+      }
+    })
+  }
 </script>
+
+<style>
+  #qrcode-container:not([hidden]) {
+    width: fit-content;
+    margin-top: 0.75rem;
+    background: white;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  #qrcode-container img {
+    display: block;
+    width: 12rem;
+    max-width: 100%;
+  }
+</style>
