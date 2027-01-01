@@ -2,6 +2,7 @@ import { getDestinationType } from '@/lib/analytics'
 
 import { getNode, resolvePath } from './fs'
 import type { FsNode } from './fs/types'
+import { resolveOpenHref } from './routes'
 
 type TerminalCommandAnalytics = {
   command_result: string
@@ -38,24 +39,19 @@ export function classifyTerminalCommand(
       }
     }
 
-    if (/^\/(blog|notes|search|projects|links|about|contact)(\/|$)/.test(input)) {
+    const path = resolvePath(cwd, input)
+    if (resolveOpenHref(fs, path, 'zh')) {
       return {
         command_result: 'navigation',
         destination_type: 'internal'
       }
     }
 
-    const node = getNode(fs, resolvePath(cwd, input))
+    const node = getNode(fs, path)
     if (node?.type === 'link') {
       return {
         command_result: 'external_open',
         destination_type: getDestinationType(node.href)
-      }
-    }
-    if (node?.type === 'file' && node.href) {
-      return {
-        command_result: 'navigation',
-        destination_type: 'internal'
       }
     }
   }

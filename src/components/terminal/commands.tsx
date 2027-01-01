@@ -1,6 +1,9 @@
+import { getLangFromUrl } from '@/i18n/ui'
+
 import { SOCIAL_LINKS } from './fs/content'
 import { displayPath, getNode, parentOf, prettyPath, resolvePath } from './fs/path'
 import type { DirNode, FsNode } from './fs/types'
+import { findPostPath, resolveOpenHref } from './routes'
 import type { CommandRegistry, CompletionContext, OutputLine } from './types'
 
 type SearchApiResult = {
@@ -59,7 +62,7 @@ export const commands: CommandRegistry = {
         {
           kind: 'text',
           tone: 'muted',
-          text: 'shortcuts: ↑/↓ history · tab complete · ⌃L clear · ` focus'
+          text: 'shortcuts: ↑/↓ history · tab complete · ⌃L clear · ` dev mode'
         }
       ])
     }
@@ -160,7 +163,7 @@ export const commands: CommandRegistry = {
         return
       }
       const target = resolvePath(cwd, args[0])
-      const node = getNode(fs, target)
+      const node = getNode(fs, findPostPath(fs, target) ?? target)
       if (!node) {
         push([{ kind: 'text', tone: 'err', text: `cat: ${args[0]}: no such file or directory` }])
         return
@@ -243,24 +246,21 @@ export const commands: CommandRegistry = {
         return
       }
       const target = resolvePath(cwd, args[0])
+      const lang = getLangFromUrl(typeof window === 'undefined' ? '/' : window.location.pathname)
+      const path = resolveOpenHref(fs, target, lang)
+      if (path) {
+        push([{ kind: 'text', tone: 'muted', text: 'navigating ' + path + ' …' }])
+        setTimeout(() => navigate(path), 200)
+        return
+      }
       const node = getNode(fs, target)
       if (!node) {
-        if (/^\/(blog|notes|search|projects|links|about|contact)(\/|$)/.test(args[0])) {
-          push([{ kind: 'text', tone: 'muted', text: `navigating ${args[0]} …` }])
-          setTimeout(() => navigate(args[0]), 200)
-          return
-        }
         push([{ kind: 'text', tone: 'err', text: `open: ${args[0]}: no such file or directory` }])
         return
       }
       if (node.type === 'link') {
         if (typeof window !== 'undefined') window.open(node.href, '_blank', 'noopener')
         push([{ kind: 'text', tone: 'muted', text: `opening ${node.href} …` }])
-        return
-      }
-      if (node.type === 'file' && node.href) {
-        push([{ kind: 'text', tone: 'muted', text: `navigating ${node.href} …` }])
-        setTimeout(() => navigate(node.href!), 200)
         return
       }
       push([{ kind: 'text', tone: 'err', text: `open: ${args[0]}: nothing to open` }])
@@ -271,7 +271,7 @@ export const commands: CommandRegistry = {
     name: 'search',
     summary: 'search posts and notes',
     usage: 'search <query>',
-    run: async ({ args, push }) => {
+    run: async ({ args, push, fs }) => {
       const query = args.join(' ').trim()
       if (query.length < 2) {
         push([{ kind: 'text', tone: 'err', text: 'search: query must be at least 2 characters' }])
@@ -300,6 +300,7 @@ export const commands: CommandRegistry = {
         ]
 
         payload.results.forEach((result, index) => {
+          const postPath = findPostPath(fs, result.url)
           lines.push(
             {
               kind: 'node',
@@ -324,7 +325,7 @@ export const commands: CommandRegistry = {
             {
               kind: 'text',
               tone: 'muted',
-              text: `    open ${result.url}`
+              text: `    open ${result.url}${postPath ? '\n    cat ' + postPath : ''}`
             }
           )
         })

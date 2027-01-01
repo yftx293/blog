@@ -1,3 +1,4 @@
+import { updateSiteTheme } from '@/lib/site-theme'
 import { trackSiteEvent } from '@/lib/analytics'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -115,19 +116,6 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
     if (typeof window !== 'undefined') window.location.assign(path)
   }, [])
 
-  const ctxSetTheme = useCallback((mode: 'dark' | 'light' | 'toggle') => {
-    if (typeof document === 'undefined') return
-    const root = document.documentElement
-    const isDark = root.classList.contains('dark')
-    const target = mode === 'toggle' ? (isDark ? 'light' : 'dark') : mode
-    root.classList.toggle('dark', target === 'dark')
-    try {
-      localStorage.setItem('theme', target)
-    } catch {
-      /* ignore */
-    }
-  }, [])
-
   const ctxSetMode = useCallback(
     (mode: 'human' | 'dev') => {
       if (mode === 'human') onExit?.()
@@ -237,7 +225,7 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
   // dismissing when the user has typed non-empty input in the prompt.
   useEffect(() => {
     const onGlobalKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.defaultPrevented || e.key !== 'Escape') return
       if (viewer) return
       if (bootDone && document.activeElement === inputRef.current && input.length > 0) return
       e.preventDefault()
@@ -304,7 +292,7 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
           updateStream(id, (e) => (e.kind === 'stream' ? { ...e, done: true } : e))
         },
         clear: () => setEntries([]),
-        setTheme: ctxSetTheme,
+        setTheme: updateSiteTheme,
         setMatrix: () => {
           /* no matrix overlay inside dev mode */
         },
@@ -321,7 +309,7 @@ export default function DevMode({ fs, user = 'yu', host = ROOT_LABEL, onExit }: 
         })
       }
     },
-    [appendEntry, updateStream, fs, cwd, ctxSetTheme, ctxNavigate, ctxOpenViewer, ctxSetMode]
+    [appendEntry, updateStream, fs, cwd, ctxNavigate, ctxOpenViewer, ctxSetMode]
   )
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

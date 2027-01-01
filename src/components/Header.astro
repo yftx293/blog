@@ -108,6 +108,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       </button>
       <button
         id='toggleMenu'
+        type='button'
         class='rounded-md border p-1.5 transition-colors hover:bg-border sm:hidden sm:group-[.not-top]:rounded-xl'
         aria-controls='headerExpandContent'
         aria-expanded='false'
@@ -128,18 +129,24 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 </script>
 <script>
   import { trackSiteEvent } from '@/lib/analytics'
-
-  import { setTheme, showToast } from 'astro-pure/utils'
+  import { updateSiteTheme } from '@/lib/site-theme'
+  import { showToast } from 'astro-pure/utils'
 
   class Header extends HTMLElement {
     private toggleMenuBtn: HTMLElement | null = null
 
-    constructor() {
-      super()
+    private mobile = window.matchMedia('(width < 640px)')
+    private resetMenu = () => this.setMenuExpanded(false)
+    private handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !this.classList.contains('expanded')) return
+      this.setMenuExpanded(false)
+      this.toggleMenuBtn?.focus()
     }
 
     private setMenuExpanded(expanded: boolean) {
       this.classList.toggle('expanded', expanded)
+      const menu = this.querySelector<HTMLElement>('#headerExpandContent')
+      if (menu) menu.inert = this.mobile.matches && !expanded
       this.toggleMenuBtn?.setAttribute('aria-expanded', expanded.toString())
     }
 
@@ -170,8 +177,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
 
       const darkModeBtn = this.querySelector('#toggleDarkMode') as HTMLElement
       darkModeBtn.addEventListener('click', () => {
-        const newTheme = setTheme(undefined, true)
-        darkModeBtn.dataset.theme = newTheme
+        const newTheme = updateSiteTheme()
         showToast({ message: `Set theme to ${newTheme}` })
       })
 
@@ -187,6 +193,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
       })
 
       this.toggleMenuBtn = this.querySelector('#toggleMenu')
+      this.resetMenu()
+      this.mobile.addEventListener('change', this.resetMenu)
+      document.addEventListener('keydown', this.handleEscape)
       this.toggleMenuBtn?.addEventListener('click', () => {
         this.setMenuExpanded(!this.classList.contains('expanded'))
       })
@@ -195,6 +204,8 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
     }
 
     disconnectedCallback() {
+      this.mobile.removeEventListener('change', this.resetMenu)
+      document.removeEventListener('keydown', this.handleEscape)
       document.removeEventListener('pointerdown', this.handleDocumentPointerDown)
     }
   }
@@ -238,7 +249,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
   }
 
   /* header menu */
-  @media (max-width: 640px) {
+  @media (width < 640px) {
     #headerExpandContent {
       top: calc(100% + 0.5rem);
       grid-template-rows: 0fr;
@@ -247,6 +258,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/'
         padding 0.3s,
         border-color 0.15s,
         grid-template-rows 0.3s;
+    }
+    header-component:not(.expanded) #headerExpandContent {
+      pointer-events: none;
+      padding-block: 0;
+      border-width: 0;
     }
     .expanded #headerExpandContent {
       grid-template-rows: 1fr;

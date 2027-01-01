@@ -1,3 +1,4 @@
+import { updateSiteTheme } from '@/lib/site-theme'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -263,19 +264,6 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
     if (typeof window !== 'undefined') window.location.assign(path)
   }, [])
 
-  const ctxSetTheme = useCallback((mode: 'dark' | 'light' | 'toggle') => {
-    if (typeof document === 'undefined') return
-    const root = document.documentElement
-    const isDark = root.classList.contains('dark')
-    const target = mode === 'toggle' ? (isDark ? 'light' : 'dark') : mode
-    root.classList.toggle('dark', target === 'dark')
-    try {
-      localStorage.setItem('theme', target)
-    } catch {
-      /* ignore */
-    }
-  }, [])
-
   const runInput = useCallback(
     async (raw: string) => {
       const trimmed = raw.trim()
@@ -332,7 +320,7 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
           updateStream(id, (e) => (e.kind === 'stream' ? { ...e, done: true } : e))
         },
         clear: () => setEntries([]),
-        setTheme: ctxSetTheme,
+        setTheme: updateSiteTheme,
         setMatrix: setMatrixOn,
         navigate: ctxNavigate
       }
@@ -345,7 +333,7 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
         })
       }
     },
-    [appendEntry, updateStream, fs, cwd, ctxSetTheme, ctxNavigate, loadFs]
+    [appendEntry, updateStream, fs, cwd, ctxNavigate, loadFs]
   )
 
   // first-load hint, only client side
@@ -370,34 +358,12 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
     body.scrollTop = body.scrollHeight
   }, [entries])
 
-  // global hotkey: ` to focus / expand · Esc to collapse
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null
-      const inField =
-        target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-      if (e.key === '`' && !inField) {
-        e.preventDefault()
-        if (collapsed) expand('keyboard_backtick')
-        else inputRef.current?.focus()
-        bodyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }
-      if (
-        e.key === 'Escape' &&
-        !collapsed &&
-        document.activeElement === inputRef.current &&
-        !input
-      ) {
-        e.preventDefault()
-        collapse()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [collapsed, expand, collapse, input])
-
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape' && !input) {
+      e.preventDefault()
+      collapse()
+      return
+    }
     if (e.key === 'Enter') {
       e.preventDefault()
       const value = input
@@ -527,17 +493,7 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
             {promptUser}@{promptHost} — terminal
           </div>
         )}
-        <div className='wt-hint'>
-          {collapsed ? (
-            <>
-              click or <span className='wt-kbd'>`</span> to open
-            </>
-          ) : (
-            <>
-              press <span className='wt-kbd'>`</span> to focus
-            </>
-          )}
-        </div>
+        <div className='wt-hint'>{collapsed ? 'click to open' : 'click to focus'}</div>
       </div>
 
       <div className='wt-body' ref={bodyRef} aria-hidden={collapsed}>
@@ -581,7 +537,7 @@ export default function Terminal({ user = 'yu', host = ROOT_LABEL }: Props) {
             <span className={`wt-caret ${focused ? '' : 'wt-caret--idle'}`} aria-hidden />
             {!input && !focused && (
               <span className='wt-tone-muted wt-input-hint'>
-                click or press <span className='wt-kbd'>`</span> then type{' '}
+                click and type{' '}
                 <span className='wt-tone-primary'>help</span>
               </span>
             )}

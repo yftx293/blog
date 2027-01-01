@@ -179,7 +179,10 @@
 
 .wt-title {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: 96px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   text-align: center;
   pointer-events: none;
   font-feature-settings: 'tnum';
@@ -215,6 +218,15 @@
   font-size: 11px;
   color: hsl(var(--muted-foreground) / 0.85);
 }
+@media (max-width: 640px) {
+  .wt-title:not(.wt-title--peek) {
+    inset-inline: 72px;
+  }
+  .wt-hint {
+    display: none;
+  }
+}
+
 .wt-kbd {
   display: inline-flex;
   align-items: center;

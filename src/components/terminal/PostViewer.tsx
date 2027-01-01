@@ -71,6 +71,7 @@ export default function PostViewer({
       // every key).
       if (e.key === 'Escape') {
         e.preventDefault()
+        e.stopPropagation()
         if (tocOpen) {
           setTocOpen(false)
           return
